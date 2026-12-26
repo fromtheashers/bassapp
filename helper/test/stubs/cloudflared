@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// Stands in for cloudflared: mentions the service's own address first, then ours.
+console.error('failed to request quick Tunnel: Post "https://api.trycloudflare.com/tunnel"');
+setTimeout(() => console.error("INF |  https://made-up-words.trycloudflare.com  |"), 50);
+setInterval(() => {}, 1000);

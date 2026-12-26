@@ -1,0 +1,227 @@
+.chart {
+  display: grid;
+  gap: 28px;
+}
+
+.section {
+  --hue: var(--ink-2);
+  --tint: var(--surface);
+}
+
+.section[data-hue="cobalt"] {
+  --hue: var(--cobalt);
+  --tint: var(--cobalt-tint);
+}
+
+.section[data-hue="ruby"] {
+  --hue: var(--ruby);
+  --tint: var(--ruby-tint);
+}
+
+.section[data-hue="green"] {
+  --hue: var(--green);
+  --tint: var(--green-tint);
+}
+
+.section[data-hue="amber"] {
+  --hue: var(--amber);
+  --tint: var(--amber-tint);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--hue), white 22%);
+}
+
+.section[data-hue="plain"] .label {
+  color: var(--ink-2);
+}
+
+/* Editor: tap a section name to rename it. Tall enough for a thumb. */
+.rename {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  margin: -12px 0 -12px -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rename:hover,
+.rename:focus-visible {
+  background: var(--surface-3);
+}
+
+.renameMark {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.loop[aria-pressed="true"] {
+  color: var(--amber);
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--lead);
+  border-radius: var(--radius-l);
+}
+
+.bar {
+  min-width: 0;
+}
+
+.barButton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 12px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--tint);
+  text-align: left;
+  color: var(--ink);
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+
+button.barButton {
+  cursor: pointer;
+}
+
+button.barButton:hover {
+  background: color-mix(in srgb, var(--tint), var(--hue) 14%);
+}
+
+button.barButton:active {
+  transform: scale(0.98);
+}
+
+.bar[data-active] .barButton {
+  background: color-mix(in srgb, var(--tint), var(--hue) 30%);
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+/* Beat ticks along the foot of the bar playing now, one under each beat column. */
+.beats {
+  position: absolute;
+  inset: auto 12px 4px;
+  display: grid;
+  grid-template-columns: repeat(var(--beats), minmax(0, 1fr));
+  gap: 3px;
+}
+
+.beats i {
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.beats i[data-past] {
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.beats i[data-now] {
+  background: var(--amber);
+}
+
+.cue {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chords {
+  display: grid;
+  grid-template-columns: repeat(var(--beats), minmax(0, 1fr));
+  align-items: baseline;
+}
+
+.chord {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.chord[data-now] {
+  color: var(--amber);
+}
+
+/* Editor: chords picked for re-syncing. */
+.pick {
+  justify-self: start;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:hover {
+  background: color-mix(in srgb, transparent, var(--ink) 10%);
+}
+
+.pick[data-untimed] {
+  color: var(--ink-3);
+}
+
+.pick[data-picked] {
+  background: var(--amber);
+  color: var(--lead);
+}
+
+/* Keep four bars to a line on phones too: players read songs in four-bar phrases. */
+@media (max-width: 720px) {
+  .bars {
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .barButton {
+    min-height: 52px;
+    padding: 6px 8px 8px;
+  }
+
+  .chord {
+    font-size: 16px;
+  }
+
+  .cue {
+    font-size: 11px;
+  }
+
+  .beats {
+    inset: auto 8px 3px;
+  }
+}

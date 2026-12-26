@@ -21,3 +21,11 @@
 .venv/
 __pycache__/
 .DS_Store
+
+# The helper's password, models and programs, if it is run from this folder
+/helper/config.json
+/helper/HELPER_TOKEN.txt
+/helper/models/
+/helper/node/
+/helper/yt-dlp*
+/helper/cloudflared*

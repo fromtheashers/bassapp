@@ -9,8 +9,8 @@
 ## Workstreams
 | ID | Model | Agent | State | Revisions |
 |---|---|---|---|---|
-| WS-1 | opus | a33646c4de2d8bfc9 | reported, awaiting review | 0 |
-| WS-2 | opus | afbf5110757c92776 | reported PARTIAL, awaiting review | 0 |
+| WS-1 | opus | a33646c4de2d8bfc9 | ACCEPTED | 0 |
+| WS-2 | opus | afbf5110757c92776 | ACCEPTED except setup scripts, unproven until run on the user's computer | 0 |
 | WS-3 | opus | - | not started | 0 |
 | WS-4 | opus | - | not started | 0 |
 | WS-5 | sonnet | - | not started | 0 |
@@ -22,5 +22,5 @@ Design (2026-12-26): six working mocks in `docs/design/`; waiting for the user t
 so review WS-1's styling only for working order. Awwwards was allowed by the user, but its server drops connections from this
 session, so its pages were read through search results and the taste skill's notes only.
 
-WS-2 reported PARTIAL (2026-12-26, `reports/WS-2.md`): built and tested by the worker, setup scripts never run. Both wave 1
-workers have now reported; the wave 1 review is the next step and does not depend on the design choice.
+Wave 1 reviewed and accepted 2026-12-26 (`review.md`). Next: brief wave 2 (WS-3, WS-5). WS-5's screens wait for the design choice.
+The user likes design 6's practicality and design 3's uniqueness; design 7 combines them.

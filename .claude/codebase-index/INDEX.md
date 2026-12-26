@@ -6,9 +6,9 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Overview
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
-- State: **planning only, no app code yet.** Entries marked (planned) do not exist.
+- State: foundation and home helper built and reviewed. Library, import, editor and practice pages are placeholders. Entries marked (planned) do not exist.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
-- Stack (planned): Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
+- Stack: Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.
 
 ## Files that exist
@@ -17,17 +17,22 @@ Read this before exploring. Open a file only when the task needs its contents.
 - `.claude/agents/orch-worker.md`: worker contract for orchestrated runs.
 - `.gitignore`: keeps audio, keys and build output out of git.
 
-## Structure (planned)
-- `src/lib/music/`, `src/lib/analysis/`: copied from guitar-app (chords, charts, beats, chord model)
-- `src/lib/bass/`: string and fret positions, fills
-- `src/lib/player/`: playback of bass and backing in sync
-- `src/lib/audio-source/`: browser side of the helper connection
-- `src/client/`: React pages (`library/`, `import/`, `editor/`, `practice/`, `shared/`)
-- `src/server/`: Hono API: passcode, D1 songs, passes for the helper, video info, Spotify search
-- `migrations/`: D1 schema
-- `helper/`: runs at home: yt-dlp, Demucs, bass note detection, tunnel, setup scripts
+## Structure
+- `src/server/`: Hono API on the Worker. `index.ts` (routes for session, helper hello, songs), `auth.ts` (passcode, signed cookie, guess limit), `db.ts` (all D1 queries), `validate.ts` (song input and size limits), `env.ts`, `http.ts`. Add new routes in `routes/index.ts`; they are already behind the passcode.
+- `src/client/`: `App.tsx` (routes, sign-in gate), `styles.css` (tokens and shared classes), `shared/` (`api.ts` for all calls to the site, sign-in, chart view, chord diagram, wake lock). Placeholders: `library/`, `import/`, `editor/`, `practice/`.
+- `src/lib/types.ts`: `Song`, `BassNote`, `SongSource`, the shared shapes. `brand.ts`: the app's name.
+- `src/lib/music/`, `src/lib/analysis/`, `src/lib/audio/`: copied from guitar-app (chords and charts, beats and chord model, pitch shift).
+- `src/lib/bass/`, `src/lib/player/`, `src/lib/audio-source/`: (planned) frets and fills, synced playback, connection to the helper.
+- `migrations/0001_init.sql`: songs, helper status, sign-in attempts.
+- `helper/helper.mjs`: home server: passes, queue, 3-song memory, yt-dlp, video info, tunnel. `helper/bassworker/`: Python: decode, separate, tracks, notes. `setup.ps1` (Windows), `setup.sh` (Mac), never run on a real computer yet.
+- `public/models/`: chord model with its licence. `public/ort/`: copied in by `scripts/copy-ort.mjs`, not in git.
 
-## Key flow (planned)
+## Commands
+- Site: `npm run db:local` once, then `npm run dev`. Checks: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
+- Helper: `node --test helper/test/`; `helper/.venv/bin/python -m pytest helper` (add `-m real` for the real model).
+- `npm run deploy` is for the user only.
+
+## Key flow (the browser and practice parts are planned)
 YouTube link → site signs a 2-minute pass → browser takes it to the home helper through its tunnel → yt-dlp → Demucs (`bass.flac`, `backing.flac`) → pYIN (`bass-notes.json`) → browser drafts chords and beats from `harmony.wav` and `drums.wav` → song saved in D1 → practice screen maps notes to frets and suggests fills. Audio never passes through the Worker. File upload is the backup source. Exact formats are in `plan.md`.
 
 ## What to take from guitar-app
@@ -58,5 +63,5 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 - No audio is stored, uploads included: memory only in the helper (3 most recent songs), never on disk, on Workers or in D1. The user chose this over a stored library.
 
 ## Design
-- `docs/design/choose.html`: six silent working mocks of the practice screen on one page; `1-` to `6-*.html` are the same mocks alone, `overview.png` shows all six. Fonts embedded; reference only, not app code.
+- `docs/design/choose.html`: seven silent working mocks of the practice screen on one page (7 combines 3 and 6); `1-` to `7-*.html` are the same mocks alone, `overview.png` shows the first six. Fonts embedded; reference only, not app code.
 - `docs/design/1-painted-bass.md`: written rules for design 1. The chosen design gets a root `DESIGN.md`; until then no design is settled.

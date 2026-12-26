@@ -1,0 +1,8 @@
+# Python 3.13. The setup scripts add the graphics card build of torch when there is one.
+demucs==4.1.0
+torch==2.16.0
+librosa==1.1.0
+soundfile==0.14.0
+numpy==2.5.5
+av==19.1.0
+pytest==9.2.0

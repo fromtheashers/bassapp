@@ -1,0 +1,16 @@
+# Settings for running the site on this computer. Copy this file to .dev.vars and
+# fill it in. Never commit .dev.vars.
+# For the live site, set each one with: npx wrangler secret put NAME
+
+# The passcode for the whole site. While it is empty, everything stays locked.
+SITE_PASSCODE=
+
+# Shared with the helper on your home computer. Use a long random value.
+HELPER_TOKEN=
+
+# Optional. A long random value used to sign the sign-in cookie; the passcode is used when empty.
+SESSION_SECRET=
+
+# Optional. For Spotify search. See docs/spotify-setup.md.
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=

@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// Stands in for `python -m bassworker process`: same input, output and messages.
+const chunks = [];
+process.stdin.on("data", (d) => chunks.push(d));
+process.stdin.on("end", () => {
+  const audio = Buffer.concat(chunks);
+  const say = (m) => process.stderr.write(JSON.stringify(m) + "\n");
+  if (process.argv.slice(2).join(" ") !== "-m bassworker process") process.exit(9);
+  say({ stage: "separating", percent: 40 });
+  if (audio.includes("BROKEN")) {
+    say({ error: "This file isn't a song the helper can read. Try an MP3, WAV, FLAC or M4A file." });
+    process.exit(2);
+  }
+  if (audio.includes("CRASH")) {
+    process.stderr.write("Traceback: C:\\secret\\path\n");
+    process.exit(1);
+  }
+  const finish = () => {
+    const files = ["bass.flac", "backing.flac", "harmony.wav", "drums.wav", "bass-notes.json"].map((name) => [name, Buffer.concat([Buffer.from(`${name}\n`), audio])]);
+    const head = { version: 1, duration: 12.5, device: "cpu", model: "htdemucs", files: files.map(([name, d]) => ({ name, bytes: d.length })) };
+    process.stdout.write(Buffer.concat([Buffer.from(JSON.stringify(head) + "\n"), ...files.map(([, d]) => d)]));
+  };
+  setTimeout(finish, audio.includes("SLOW") ? 60_000 : 60);
+});

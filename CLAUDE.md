@@ -7,4 +7,4 @@ This project has a map at `.claude/codebase-index/INDEX.md`. Read it before expl
 Work on `main`. Commit and push automatically after each verified change.
 
 ## Current state
-Being built from the approved plan named in the map. Read `status.md` there first.
+Foundation and home helper are built and reviewed; the app screens are next. Follow the approved plan named in the map, and read `status.md` there first.

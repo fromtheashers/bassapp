@@ -1,0 +1,19 @@
+.card {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+  margin: 12vh auto 0;
+  padding: 28px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.card button {
+  justify-self: start;
+}
+
+@media (max-width: 460px) {
+  .card {
+    margin-inline: var(--gutter);
+  }
+}
