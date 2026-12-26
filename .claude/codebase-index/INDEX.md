@@ -8,7 +8,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
 - State: **planning only, no app code yet.** Entries marked (planned) do not exist.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
-- Stack (planned): Next.js 16.5.3+, React 19, TypeScript, CSS modules, vitest; Python 3.13 worker (Demucs 4.1, librosa 1.1). Runs locally on 127.0.0.1. No database.
+- Stack (planned): Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.
 
 ## Files that exist
@@ -19,15 +19,16 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Structure (planned)
 - `src/lib/music/`, `src/lib/analysis/`: copied from guitar-app (chords, charts, beats, chord model)
-- `src/lib/store/`: saved songs in `data/songs/<id>/` (charts and notes; never YouTube audio)
 - `src/lib/bass/`: string and fret positions, fills
-- `src/lib/player/`, `src/components/player/`: playback, fretboard, tab
-- `src/lib/audio-source/`, `src/lib/jobs/`, `src/lib/spotify/`: yt-dlp fetch and in-memory tracks, import jobs, Spotify search
-- `worker/`: Python separation and bass note detection
-- `setup/`: install scripts
+- `src/lib/player/`: playback of bass and backing in sync
+- `src/lib/audio-source/`: browser side of the helper connection
+- `src/client/`: React pages (`library/`, `import/`, `editor/`, `practice/`, `shared/`)
+- `src/server/`: Hono API: passcode, D1 songs, passes for the helper, video info, Spotify search
+- `migrations/`: D1 schema
+- `helper/`: runs at home: yt-dlp, Demucs, bass note detection, tunnel, setup scripts
 
 ## Key flow (planned)
-YouTube link → `api/import` → yt-dlp on this computer (in memory) → worker over stdin/stdout (Demucs → `bass.flac`, `backing.flac`; pYIN → `bass-notes.json`) → tracks held in memory (3 most recent songs) → browser drafts chords and beats from `harmony.wav` and `drums.wav` → `song.json` → practice screen maps notes to frets and suggests fills. File upload is the backup source.
+YouTube link → site signs a 2-minute pass → browser takes it to the home helper through its tunnel → yt-dlp → Demucs (`bass.flac`, `backing.flac`) → pYIN (`bass-notes.json`) → browser drafts chords and beats from `harmony.wav` and `drums.wav` → song saved in D1 → practice screen maps notes to frets and suggests fills. Audio never passes through the Worker. File upload is the backup source. Exact formats are in `plan.md`.
 
 ## What to take from guitar-app
 Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/codebase-index/INDEX.md` there, describes every file.
@@ -40,17 +41,18 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 | `src/lib/{songView,glance,sections}.ts`, `ChartView`, `SongGlance`, `useWakeLock` | copy | `songView` uses `Song` from `db.ts`: point it at the new store |
 | `src/lib/audio/pitchShift.ts`, `shift.worker.ts` | fallback only | mono |
 | `PracticeView.tsx`, `SongEditor.tsx` | reference | tied to the YouTube player |
-| `src/lib/{youtube,videoInfo,videoFetch,ytErrors}.ts` + tests | copy | reword the errors that mention the helper or microphone |
-| `helper/helper.mjs` | reference | reuse `download()` (yt-dlp arguments, 15 min and 60 MB limits), `run()` and the one-at-a-time queue; drop the tunnel and tickets |
-| `helper/setup.ps1` | reference | yt-dlp install and update steps |
+| `src/lib/{youtube,videoInfo,videoFetch,ytErrors}.ts` + tests | copy | reword the errors; `videoFetch` runs in the helper (parsing a watch page may exceed the Worker's 10 ms), with oEmbed only on the Worker |
+| `helper/helper.mjs` | adapt | keep `download()`, `run()`, the queue, passes and tunnel; add separate track files, progress, a 3-song memory and port 47331 (guitar-app uses 47321) |
+| `helper/setup.ps1` | adapt | must not touch the `ChordWindowHelper` folder or task |
 | `helper/separate.py` | reference | in-memory stdin/stdout, `gpu_is_free` and `apply_model` use are proven; it uses the 6-stem model and mixes bass into harmony |
 | `DESIGN.md`, `globals.css` | adapt | none known |
-| `db.ts`, `auth.ts`, `helper.ts`, `audioTicket.ts`, `audioSource.ts`, `fetchAudio.ts`, `useYouTube.ts`, `cloud/`, setlists | do not copy | Neon, hosting, tunnel and video player only |
+| `auth.ts`, `audioTicket.ts`, `audioSource.ts`, `helper.ts`, `http.ts` | adapt | same logic, moved from Next.js and `pg` to Hono and D1 |
+| `db.ts`, `fetchAudio.ts`, `useYouTube.ts`, `src/app/`, `cloud/`, setlists | do not copy | Next.js pages, Neon, Cloud Run and video player |
 
 ## Gotchas
-- guitar-app pins `next` 16.4.2, which has published security advisories; 16.5.3 fixes them.
-- guitar-app's `AGENTS.md`: Next 16 differs from older versions; read `node_modules/next/dist/docs/` first.
+- guitar-app pins `next` 16.4.2, which has published security advisories (fixed in 16.5.3), and its `cacheComponents` setting is reported to fail on Workers. The code we reuse does not import `next`.
+- Workers free plan: 10 ms CPU per request, 3 MB compressed Worker, 25 MiB per static file. The chord model (9.1 MiB) and its runtime (10.7 MiB) fit as static files.
 - librosa 1.1 needs Python 3.13. guitar-app's helper uses 3.12, so keep separate environments.
 - Spotify rejects `localhost` as a redirect address; use `127.0.0.1`.
 - YouTube blocks cloud servers, so a real YouTube fetch can only be tested on the user's computer.
-- YouTube audio is never written to disk (guitar-app's rule, kept here).
+- YouTube audio is never written to disk or sent through Cloudflare Workers.

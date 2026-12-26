@@ -2,7 +2,7 @@
 
 Spotify gives the app song search, titles, artists and artwork. It does not give the app any audio: that comes from YouTube, as in guitar-app. This step is optional, because a YouTube link already fills in the title and artist.
 
-You can do steps 1 to 3 now. Step 4 needs the app, which isn't built yet.
+You can do steps 1 to 3 now. Step 4 needs the site, which isn't built yet.
 
 I couldn't open Spotify's site from the build environment, so these steps come from search results of its official pages. A button may be named slightly differently.
 
@@ -28,23 +28,19 @@ I couldn't open Spotify's site from the build environment, so these steps come f
 3. Click **View client secret** and copy that too.
 4. Treat the secret like a password. Don't paste it into a chat, an email or GitHub.
 
-## Step 4: Add the keys to the app (after it is built)
-1. Open the app's folder on your computer.
-2. Copy the file `.env.example` and name the copy `.env.local`.
-3. Open `.env.local` in a text editor and fill in both lines:
-
-   ```
-   SPOTIFY_CLIENT_ID=paste your Client ID here
-   SPOTIFY_CLIENT_SECRET=paste your client secret here
-   ```
-
-4. Save the file, then stop and restart the app.
-5. Open **Add song** and search for a song you know. Results with artwork mean it works.
+## Step 4: Add the keys to the site (after it is built)
+1. Open https://dash.cloudflare.com and log in.
+2. Go to **Workers & Pages** and open the bass app.
+3. Open **Settings**, then **Variables and Secrets**.
+4. Add a secret named `SPOTIFY_CLIENT_ID` and paste your Client ID.
+5. Add a second secret named `SPOTIFY_CLIENT_SECRET` and paste your client secret.
+6. Click **Deploy** to save.
+7. Open the site, go to **Add song** and search for a song you know. Results with artwork mean it works.
 
 ## If it doesn't work
 - **"Invalid client":** one of the keys was copied wrongly. Repeat step 3.
 - **403 error:** check that Premium is active on the account that owns the Spotify app.
-- **Secret leaked:** in the app's Settings on Spotify, create a new client secret and update `.env.local`.
+- **Secret leaked:** in the app's Settings on Spotify, create a new client secret, then update the secret in Cloudflare.
 
 ## Why Spotify can't supply the audio
 - Its [Developer Terms](https://developer.spotify.com/terms) bar apps from making permanent copies of its music.

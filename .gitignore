@@ -1,5 +1,6 @@
 # songs and separated tracks stay on the computer
 /data/
+/helper/uploads/
 *.mp3
 *.wav
 *.flac
@@ -8,15 +9,16 @@
 
 # keys
 .env*
+.dev.vars
 !.env.example
 
 # dependencies and build output
 /node_modules
-/.next/
+/dist/
+/.wrangler/
 /public/ort/
 /coverage
 *.tsbuildinfo
-next-env.d.ts
 .venv/
 __pycache__/
 .DS_Store
