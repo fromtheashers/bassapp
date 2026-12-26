@@ -9,8 +9,8 @@
 ## Workstreams
 | ID | Model | Agent | State | Revisions |
 |---|---|---|---|---|
-| WS-1 | opus | - | not started | 0 |
-| WS-2 | opus | - | not started | 0 |
+| WS-1 | opus | - | running | 0 |
+| WS-2 | opus | - | running | 0 |
 | WS-3 | opus | - | not started | 0 |
 | WS-4 | opus | - | not started | 0 |
 | WS-5 | sonnet | - | not started | 0 |
