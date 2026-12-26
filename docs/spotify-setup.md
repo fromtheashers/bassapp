@@ -1,6 +1,6 @@
 # Spotify setup
 
-Spotify gives the app song search, titles, artists and artwork. It does not give the app any audio, so you still upload your own song file. This step is optional: the app works without it.
+Spotify gives the app song search, titles, artists and artwork. It does not give the app any audio: that comes from YouTube, as in guitar-app. This step is optional, because a YouTube link already fills in the title and artist.
 
 You can do steps 1 to 3 now. Step 4 needs the app, which isn't built yet.
 
