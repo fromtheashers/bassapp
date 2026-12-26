@@ -25,10 +25,10 @@ Read this before exploring. Open a file only when the task needs its contents.
 - `src/client/`: React pages (`library/`, `import/`, `editor/`, `practice/`, `shared/`)
 - `src/server/`: Hono API: passcode, D1 songs, passes for the helper, video info, Spotify search
 - `migrations/`: D1 schema
-- `helper/`: runs at home: yt-dlp, Demucs, bass note detection, song library, tunnel, setup scripts
+- `helper/`: runs at home: yt-dlp, Demucs, bass note detection, tunnel, setup scripts
 
 ## Key flow (planned)
-YouTube link → site signs a 2-minute pass → browser takes it to the home helper through its tunnel → yt-dlp → Demucs (`bass.flac`, `backing.flac`) → pYIN (`bass-notes.json`) → stored in the helper's library → browser drafts chords and beats from `harmony.wav` and `drums.wav` → song saved in D1 → practice screen maps notes to frets and suggests fills. Audio never passes through the Worker. File upload is the backup source. Exact formats are in `plan.md`.
+YouTube link → site signs a 2-minute pass → browser takes it to the home helper through its tunnel → yt-dlp → Demucs (`bass.flac`, `backing.flac`) → pYIN (`bass-notes.json`) → browser drafts chords and beats from `harmony.wav` and `drums.wav` → song saved in D1 → practice screen maps notes to frets and suggests fills. Audio never passes through the Worker. File upload is the backup source. Exact formats are in `plan.md`.
 
 ## What to take from guitar-app
 Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/codebase-index/INDEX.md` there, describes every file.
@@ -42,7 +42,7 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 | `src/lib/audio/pitchShift.ts`, `shift.worker.ts` | fallback only | mono |
 | `PracticeView.tsx`, `SongEditor.tsx` | reference | tied to the YouTube player |
 | `src/lib/{youtube,videoInfo,videoFetch,ytErrors}.ts` + tests | copy | reword the errors; `videoFetch` runs in the helper (parsing a watch page may exceed the Worker's 10 ms), with oEmbed only on the Worker |
-| `helper/helper.mjs` | adapt | keep `download()`, `run()`, the queue, passes and tunnel; add separate track files, progress, an on-disk song library and port 47331 (guitar-app uses 47321) |
+| `helper/helper.mjs` | adapt | keep `download()`, `run()`, the queue, passes and tunnel; add separate track files, progress, a 3-song memory and port 47331 (guitar-app uses 47321) |
 | `helper/setup.ps1` | adapt | must not touch the `ChordWindowHelper` folder or task |
 | `helper/separate.py` | reference | in-memory stdin/stdout, `gpu_is_free` and `apply_model` use are proven; it uses the 6-stem model and mixes bass into harmony |
 | `DESIGN.md`, `globals.css` | adapt | none known |
@@ -55,4 +55,4 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 - librosa 1.1 needs Python 3.13. guitar-app's helper uses 3.12, so keep separate environments.
 - Spotify rejects `localhost` as a redirect address; use `127.0.0.1`.
 - YouTube blocks cloud servers, so a real YouTube fetch can only be tested on the user's computer.
-- Prepared audio is stored only in the home helper's `library/` folder, never on Workers, in D1 or in git.
+- No audio is stored, uploads included: memory only in the helper (3 most recent songs), never on disk, on Workers or in D1. The user chose this over a stored library.
