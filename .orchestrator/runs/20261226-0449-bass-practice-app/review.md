@@ -70,3 +70,20 @@ Known gap: the browser's Back button doesn't warn about unsaved edits, but the u
 
 The worker's open question, the site refusing the helper's address, was its test's plain `http` address: with `https` the
 helper's own report is accepted and saved. Not judged by ear: nobody has listened to slowed-down sound yet.
+
+## Phase 5, 2026-12-26: whole app
+A generated 65-second song with a verse and a chorus was added through the production build and the real helper, then practised
+without leaving the browser: right title, artist, key (G), tempo (120), all four sections and all 32 chords, 127 of 128 notes,
+3 fills, sound loaded, slowed and looped, and it opened again with sound. No other site was contacted. 55 seconds in all.
+
+| Success criterion | Result |
+|---|---|
+| 1 link or file to finished song | Met for files with the real helper. Met for links with a stand-in helper only; YouTube blocks cloud servers |
+| 2 current and next note, chart follows | Met: 10 of 10 samples in each of 5 situations |
+| 3 bass switch without a gap; full song like the original | Met |
+| 4 50 to 100% at pitch, any section loops | Met by measurement; not yet judged by ear |
+| 5 fills at three levels, seen and heard | Met |
+| 6 title and artist from YouTube; Spotify optional | Met with stand-ins; no real Spotify keys tried |
+| 7 no audio stored | Met: nothing on disk in the helper's tests, nothing in browser storage, no audio field in the database |
+| 8 free plan at workers.dev, passcode | Fits the limits and works in the local Workers runtime; not deployed, and processing time is unmeasured |
+| 9 tests, lint, build, audit | Met: 192 site tests, 18 helper tests and 31 Python tests |

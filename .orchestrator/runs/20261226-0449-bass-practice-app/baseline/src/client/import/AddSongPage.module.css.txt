@@ -1,0 +1,182 @@
+.page {
+  display: grid;
+  gap: 20px;
+  max-width: 820px;
+}
+
+.stack {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stack[hidden] {
+  display: none;
+}
+
+.drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px;
+  border-radius: 4px;
+  background: var(--slot);
+  overflow-wrap: anywhere;
+}
+
+.drop[data-over] {
+  outline: 3px solid var(--ink);
+}
+
+.drop span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.file:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.art {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+/* Spotify's artwork is shown whole: no cropping, no rounding, nothing over it. */
+.art img {
+  display: block;
+  width: auto;
+  max-width: min(200px, 100%);
+  height: auto;
+}
+
+.art a,
+.resultName a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.spotify summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.spotify[open] {
+  display: grid;
+  gap: 12px;
+}
+
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
+.searchRow label {
+  flex: 1 1 200px;
+}
+
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.results li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--slot);
+}
+
+.results img {
+  width: 64px;
+  height: auto;
+  flex: none;
+}
+
+.resultName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 24px;
+}
+
+.go {
+  justify-self: start;
+}
+
+.fine {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.steps li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--slot);
+}
+
+.steps li[data-state="next"] {
+  color: var(--ink-2);
+}
+
+.steps li[data-state="now"] {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.bar {
+  flex: 1 0 100%;
+  height: 8px;
+  background: var(--screen);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transition: transform 200ms var(--ease-out);
+}
