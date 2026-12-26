@@ -35,8 +35,9 @@ You do this once, on your own computer.
 2. Run `npm run deploy`. It builds the site, uploads it and sets up its database. Along the way it may ask:
    - to register a `workers.dev` subdomain: answer `y` and choose a name. It becomes part of your site's address.
    - `About to apply 1 migration(s) ... continue?`: answer `y`.
-3. Near the middle of the output is your site's address, like `https://bassapp.your-name.workers.dev`. Write it down.
-4. The command may add a line called `database_id` to `wrangler.jsonc`. That is expected.
+3. Near the middle of the output is your site's address, like `https://bassline.your-name.workers.dev`. Write it down.
+
+**Your own copy?** Before step 2, delete the `"database_id": "…",` part of `wrangler.jsonc`. It belongs to the original site. The first deploy creates your own database and adds its ID there.
 
 Open the address. It says the site isn't set up yet, because it has no passcode. A brand new `workers.dev` address can take a few minutes to start working.
 
@@ -65,7 +66,13 @@ Follow [docs/spotify-setup.md](docs/spotify-setup.md). Without it, everything el
 
 ## 4. Update and back up
 
-### Update the site
+### Automatic updates
+
+The live site is connected to GitHub: every push to `main` builds and deploys it. In Cloudflare, open the **bassline** Worker, then **Settings**, then **Build** to see the settings: branch `main`, build command `npm run build`, deploy command `npx wrangler deploy`.
+
+This doesn't change the database. When a push adds a file to `migrations/`, first run `npx wrangler d1 migrations apply DB --remote` in the project folder.
+
+### Update the site by hand
 
 1. Download the project again (section 1, "What to install first", steps 2 to 4).
 2. Run `npm install`, then `npm run deploy`. If it says you are not logged in, run `npx wrangler login` first.

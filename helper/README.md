@@ -8,7 +8,7 @@ It can run on the same computer as guitar-app's helper. It has its own folder, s
 
 ## Before you start
 
-- **Your site's address**, such as `https://bassapp.your-name.workers.dev`.
+- **Your site's address**, such as `https://bassline.your-name.workers.dev`.
 - **A Windows computer, or a Mac with an Apple chip (M1 or newer).** An NVIDIA graphics card makes preparing a song much faster, but isn't needed. Cards older than the RTX and GTX 16 series aren't supported, so those computers use the processor.
 - **About 10 GB of free disk space** and a good internet connection. Set-up can take half an hour, mostly downloads.
 
@@ -21,7 +21,7 @@ It can run on the same computer as guitar-app's helper. It has its own folder, s
 5. Type this with your own site's address, then press **Enter**:
 
    ```
-   powershell -ExecutionPolicy Bypass -File setup.ps1 -Site https://bassapp.your-name.workers.dev
+   powershell -ExecutionPolicy Bypass -File setup.ps1 -Site https://bassline.your-name.workers.dev
    ```
 
 6. Wait. It counts from "1 of 7" to "7 of 7". If Windows asks whether to allow Node.js or Python to install, click **Yes**.
@@ -38,7 +38,7 @@ It can run on the same computer as guitar-app's helper. It has its own folder, s
 5. Type this with your own site's address, then press **Return**:
 
    ```
-   bash setup.sh https://bassapp.your-name.workers.dev
+   bash setup.sh https://bassline.your-name.workers.dev
    ```
 
 6. Wait. It counts from "1 of 7" to "7 of 7".

@@ -6,7 +6,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Overview
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
-- State: foundation and home helper built and reviewed. all parts built and reviewed. Not yet deployed or tried with a real YouTube song.
+- State: all parts built and reviewed. Not yet tried with a real YouTube song.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
 - Stack: Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.
@@ -36,7 +36,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 ## Commands
 - Site: `npm run db:local` once, then `npm run dev`. Checks: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
 - Helper: `node --test helper/test/`; `helper/.venv/bin/python -m pytest helper` (add `-m real` for the real model).
-- `npm run deploy` is for the user only.
+- Deploys: every push to `main` builds and deploys the Cloudflare Worker `bassline` (database `bassline`). A new file in `migrations/` must be applied to the live database separately, before the push. `npm run deploy` is for the user only.
 
 ## Key flow
 YouTube link → site signs a 2-minute pass → browser takes it to the home helper through its tunnel → yt-dlp → Demucs (`bass.flac`, `backing.flac`) → pYIN (`bass-notes.json`) → browser drafts chords and beats from `harmony.wav` and `drums.wav` → song saved in D1 → practice screen maps notes to frets and suggests fills. Audio never passes through the Worker. File upload is the backup source. Exact formats are in `plan.md`.

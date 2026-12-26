@@ -7,4 +7,4 @@ This project has a map at `.claude/codebase-index/INDEX.md`. Read it before expl
 Work on `main`. Commit and push automatically after each verified change.
 
 ## Current state
-Everything in the approved plan is built and tested. Not deployed yet, and not tried with a real YouTube song. Open risks and ideas: `final.md` and `improvements.md` in the run folder named in the map.
+Everything in the approved plan is built and tested. Every push to `main` deploys the live site. Not tried with a real YouTube song yet. Open risks and ideas: `final.md` and `improvements.md` in the run folder named in the map.
