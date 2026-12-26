@@ -51,7 +51,7 @@ Formats (fixed now so WS-1 and WS-2 can run together):
 - Saved in D1: one row per song with the YouTube ID, chart, timings, bass notes and corrections. No audio.
 - Kept in the helper's memory: the 3 most recent songs, until it restarts. Another song is fetched and separated again; its chart, notes and corrections show at once. An uploaded song asks for its file again.
 
-Permitted special actions: WS-1 may run `npm install` for the listed packages; WS-2 may create `helper/.venv` and install its Python packages. The orchestrator commits to `claude/lucid-albattani-ppdjyz` after each accepted wave. No worker deploys anything: you do that from your own Cloudflare account.
+Permitted special actions: WS-1 may run `npm install` for the listed packages; WS-2 may create `helper/.venv` and install its Python packages. The orchestrator commits and pushes to `main` as work is accepted. No worker deploys anything: you do that from your own Cloudflare account.
 
 ## Acceptance criteria per workstream
 WS-1
