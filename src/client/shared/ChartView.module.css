@@ -3,31 +3,6 @@
   gap: 28px;
 }
 
-.section {
-  --hue: var(--ink-2);
-  --tint: var(--surface);
-}
-
-.section[data-hue="cobalt"] {
-  --hue: var(--cobalt);
-  --tint: var(--cobalt-tint);
-}
-
-.section[data-hue="ruby"] {
-  --hue: var(--ruby);
-  --tint: var(--ruby-tint);
-}
-
-.section[data-hue="green"] {
-  --hue: var(--green);
-  --tint: var(--green-tint);
-}
-
-.section[data-hue="amber"] {
-  --hue: var(--amber);
-  --tint: var(--amber-tint);
-}
-
 .head {
   display: flex;
   align-items: center;
@@ -36,13 +11,7 @@
 }
 
 .label {
-  font-size: 15px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--hue), white 22%);
-}
-
-.section[data-hue="plain"] .label {
-  color: var(--ink-2);
+  font-size: 17px;
 }
 
 /* Editor: tap a section name to rename it. Tall enough for a thumb. */
@@ -54,7 +23,7 @@
   margin: -12px 0 -12px -8px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-s);
   background: none;
   color: inherit;
   font: inherit;
@@ -63,17 +32,18 @@
 
 .rename:hover,
 .rename:focus-visible {
-  background: var(--surface-3);
+  background: var(--slot);
 }
 
 .renameMark {
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 400;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .loop[aria-pressed="true"] {
-  color: var(--amber);
+  background: var(--pedal-on);
+  color: var(--screen);
 }
 
 .bars {
@@ -83,8 +53,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  background: var(--lead);
-  border-radius: var(--radius-l);
+  background: var(--screen);
+  border-radius: var(--radius-s);
 }
 
 .bar {
@@ -101,8 +71,8 @@
   min-height: 64px;
   padding: 8px 12px 10px;
   border: 0;
-  border-radius: var(--radius);
-  background: var(--tint);
+  border-radius: var(--radius-s);
+  background: var(--slot);
   text-align: left;
   color: var(--ink);
   transition: background-color 160ms ease, transform 140ms var(--ease-out);
@@ -113,7 +83,7 @@ button.barButton {
 }
 
 button.barButton:hover {
-  background: color-mix(in srgb, var(--tint), var(--hue) 14%);
+  background: #343a3d;
 }
 
 button.barButton:active {
@@ -121,9 +91,8 @@ button.barButton:active {
 }
 
 .bar[data-active] .barButton {
-  background: color-mix(in srgb, var(--tint), var(--hue) 30%);
-  outline: 2px solid var(--amber);
-  outline-offset: -2px;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
 }
 
 /* Beat ticks along the foot of the bar playing now, one under each beat column. */
@@ -146,11 +115,11 @@ button.barButton:active {
 }
 
 .beats i[data-now] {
-  background: var(--amber);
+  background: var(--ink);
 }
 
 .cue {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -165,13 +134,13 @@ button.barButton:active {
 
 .chord {
   font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+  font-weight: 700;
+    white-space: nowrap;
 }
 
 .chord[data-now] {
-  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 /* Editor: chords picked for re-syncing. */
@@ -193,12 +162,12 @@ button.barButton:active {
 }
 
 .pick[data-untimed] {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .pick[data-picked] {
-  background: var(--amber);
-  color: var(--lead);
+  background: var(--pedal-on);
+  color: var(--screen);
 }
 
 /* Keep four bars to a line on phones too: players read songs in four-bar phrases. */
@@ -218,7 +187,7 @@ button.barButton:active {
   }
 
   .cue {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .beats {

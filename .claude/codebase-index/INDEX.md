@@ -6,7 +6,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Overview
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
-- State: foundation and home helper built and reviewed. Library, import, editor and practice pages are placeholders. Entries marked (planned) do not exist.
+- State: foundation and home helper built and reviewed. Song list, import, chart editor and bass engine built and reviewed. The practice page is a placeholder. Entries marked (planned) do not exist.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
 - Stack: Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.
@@ -18,11 +18,16 @@ Read this before exploring. Open a file only when the task needs its contents.
 - `.gitignore`: keeps audio, keys and build output out of git.
 
 ## Structure
-- `src/server/`: Hono API on the Worker. `index.ts` (routes for session, helper hello, songs), `auth.ts` (passcode, signed cookie, guess limit), `db.ts` (all D1 queries), `validate.ts` (song input and size limits), `env.ts`, `http.ts`. Add new routes in `routes/index.ts`; they are already behind the passcode.
-- `src/client/`: `App.tsx` (routes, sign-in gate), `styles.css` (tokens and shared classes), `shared/` (`api.ts` for all calls to the site, sign-in, chart view, chord diagram, wake lock). Placeholders: `library/`, `import/`, `editor/`, `practice/`.
+- `src/server/`: Hono API on the Worker. `index.ts` (routes for session, helper hello, songs), `auth.ts` (passcode, signed cookie, guess limit), `db.ts` (all D1 queries), `validate.ts` (song input and size limits), `env.ts`, `http.ts`. `routes/` (behind the passcode): `helper.ts` (status, signed passes), `videoInfo.ts` (oEmbed title), `spotify.ts` (search).
+- `src/client/`: `App.tsx` (routes, sign-in gate), `styles.css` (tokens and shared classes), `shared/` (`api.ts` for all calls to the site, sign-in, chart view, chord diagram, wake lock). `shared/ui.tsx`: Problem, Choice, HelperNote.
+  - `library/`: song list, search, sort, delete. `import/`: `flow.ts` (the whole import in order), `analyse.ts` (reads the helper's files, runs the chord and beat code), Spotify search.
+  - `editor/`: chart editor; `remap.ts` keeps chord times, note corrections and string numbers right when the chart or bass changes; `draft.ts` keeps unsaved text in the browser.
+  - `practice/`: placeholder. `/songs/:id` has no site header.
 - `src/lib/types.ts`: `Song`, `BassNote`, `SongSource`, the shared shapes. `brand.ts`: the app's name.
 - `src/lib/music/`, `src/lib/analysis/`, `src/lib/audio/`: copied from guitar-app (chords and charts, beats and chord model, pitch shift).
-- `src/lib/bass/`, `src/lib/player/`, `src/lib/audio-source/`: (planned) frets and fills, synced playback, connection to the helper.
+- `src/lib/bass/`: `positions.ts` (string and fret for a whole line), `bars.ts` (bars and beats in seconds), `fills.ts` (suggested fills). Import from `index.ts`.
+- `src/lib/audio-source/`: `prepareSong`, `uploadSong`, `helperStatus`: the browser side of the helper.
+- `src/lib/player/`: (planned) synced playback.
 - `migrations/0001_init.sql`: songs, helper status, sign-in attempts.
 - `helper/helper.mjs`: home server: passes, queue, 3-song memory, yt-dlp, video info, tunnel. `helper/bassworker/`: Python: decode, separate, tracks, notes. `setup.ps1` (Windows), `setup.sh` (Mac), never run on a real computer yet.
 - `public/models/`: chord model with its licence. `public/ort/`: copied in by `scripts/copy-ort.mjs`, not in git.

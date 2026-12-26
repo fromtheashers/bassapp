@@ -1,0 +1,115 @@
+.page,
+.all {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.all {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.head h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+.art {
+  margin: 0;
+  grid-column: 1 / -1;
+}
+
+.art img {
+  display: block;
+  max-width: min(160px, 100%);
+  height: auto;
+}
+
+.art a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+
+.stack > button {
+  justify-self: start;
+}
+
+.chart {
+  min-height: 420px;
+}
+
+.notes {
+  min-height: 110px;
+}
+
+.chartKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 400px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 400px) {
+  /* A song title can be long; on the narrowest phones it takes the smaller heading size. */
+  .head h1 {
+    font-size: 20px;
+  }
+}

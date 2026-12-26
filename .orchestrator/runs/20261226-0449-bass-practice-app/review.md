@@ -29,3 +29,30 @@ Risks to settle on the user's computer: a real YouTube download, the tunnel, set
 (the worker found 15% and 53% of the notes on two of six generated mixes).
 
 For WS-5: the helper may turn both tracks down by the same amount, so "With bass" can be slightly quieter than the original.
+
+## Wave 2, 2026-12-26 (checks re-run by the orchestrator)
+
+Whole project: 161 tests, lint, types and build pass. Only each worker's own files changed.
+
+### WS-3 Bass engine: ACCEPTED
+| # | Result | Evidence |
+|---|---|---|
+| 1 | Pass | Own test: in-range notes placed, out-of-range ones flagged and kept, a user's position kept. |
+| 2 | Pass | Fixture tabs read like normal bass fingering. Not absolute on random jumpy lines (62 of 9,300 moves), which the criterion allows. |
+| 3 | Pass | Own test on a 16-bar song with uneven times: fills start on beat 3 or 4, end with the bar and don't overlap. Worker's property test covers 720 songs. |
+| 4 | Pass | Same input gives the same fills. |
+| 5 | Pass | Every fill note's string and fret matches its pitch; the speed test is in the suite. |
+
+### WS-5 Library and import: ACCEPTED
+| # | Result | Evidence |
+|---|---|---|
+| 1 | Pass | 15 of 15 browser checks re-run with the helper stubbed; a real file through the real helper took 28 s and gave the right key, chords and notes. |
+| 2 | Pass | Same run. |
+| 3 | Pass | Same run, helper marked as last seen in 1970. |
+| 4 | Pass | The only match in the built files is the name SITE_PASSCODE in a set-up message, no value. |
+| 5 | Pass | Same run. |
+| 6 | Pass, unit test only | |
+| 7 | Pass, untested | Read in full; the first deploy can only be proven on the user's account. |
+| 8 | Pass | Screens viewed at 1440 and 390 px. The inspector's one failure is the solid pedal edge that DESIGN.md asks for. |
+
+Known gap: the browser's Back button doesn't warn about unsaved edits, but the unsaved text is kept and offered again.

@@ -1,48 +1,50 @@
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource/chakra-petch/600.css";
+@import "@fontsource/chakra-petch/700.css";
 
-/* Stained glass: a near-black "lead" ground, surfaces one step up, and four jewel
-   hues that each carry one meaning (see DESIGN.md). */
+/* The road and the pedals: an amp with a dark screen (see DESIGN.md). One theme. */
 :root {
   color-scheme: dark;
 
-  --lead: #121212;
-  --surface: #1b1b1c;
-  --surface-2: #242425;
-  --surface-3: #2e2e30;
-  --line: #2c2c2e;
-  --line-strong: #444447;
+  --case: #33383b;
+  --screen: #0c0d0e;
+  --road: #141617;
+  --neck: #1d2021;
+  --slot: #272b2d;
+  --ink: #f4f6f6;
+  --ink-2: #a7adb0;
+  --pedal: #596266;
+  --pedal-on: #dde3e4;
+  --pedal-edge: #1f2426;
+  --key: #c2cbcd;
+  --ring: #8b9599;
+  --lamp: #e5232f;
 
-  --ink: #f2f2f0;
-  --ink-2: #b6b3ad;
-  --ink-3: #8f8c86;
+  /* Colour means a string, and nothing else. */
+  --string-b: #b79cff;
+  --string-e: #ff6b6b;
+  --string-a: #ffd447;
+  --string-d: #58b8ff;
+  --string-g: #6be39a;
 
-  --ruby: #d8434e;
-  --ruby-tint: #3a1a1d;
-  --cobalt: #3f86e8;
-  --cobalt-tint: #16263d;
-  --amber: #f0b43c;
-  --amber-tint: #3a2c12;
-  --green: #3fae78;
-  --green-tint: #15301f;
-
-  --danger: #ff6b6b;
-  --ok: #5fcf95;
-
+  --radius-screen: 12px;
+  --radius-pedal: 10px;
+  --radius-key: 7px;
   --radius-s: 4px;
-  --radius: 8px;
-  --radius-l: 12px;
+  --edge: 7px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-  --font: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
 
   --gutter: clamp(16px, 3vw, 32px);
-  --max: 1360px;
+  --max: 1280px;
 }
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -52,35 +54,34 @@ html {
 
 body {
   margin: 0;
-  background: var(--lead);
+  background: var(--case);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  accent-color: var(--ink);
+  caret-color: var(--ink);
 }
 
-/* Tabular figures only where numbers line up or tick; Schibsted's tabular set
-   also widens full stops, which reads as a stray space in prose. */
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background: var(--amber);
-  color: #1a1306;
+  background: var(--pedal-on);
+  color: var(--screen);
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
-  border-radius: var(--radius-s);
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 a {
   color: inherit;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 h1,
@@ -88,37 +89,42 @@ h2,
 h3 {
   margin: 0;
   line-height: 1.15;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 700;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: 28px;
 }
 
 h2 {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 h3 {
-  font-size: 15px;
+  font-size: 17px;
 }
 
 p {
   margin: 0;
 }
 
+b,
+strong {
+  font-weight: 700;
+}
+
 button,
 input,
 select,
-textarea {
+textarea,
+summary {
   font: inherit;
   color: inherit;
 }
 
 * {
-  scrollbar-color: var(--surface-3) transparent;
+  scrollbar-color: var(--pedal) transparent;
   scrollbar-width: thin;
 }
 
@@ -131,153 +137,205 @@ textarea {
   }
 }
 
-/* Shared controls. Standard web controls, restyled only through tokens. */
+/* A screen holds content. */
+.screen {
+  background: var(--screen);
+  border-radius: var(--radius-screen);
+  padding: clamp(14px, 2.4vw, 24px);
+  min-width: 0;
+}
 
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+/* Actions are pedals or keys. A pedal has a solid edge under it. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line-strong);
-  background: var(--surface-2);
+  min-height: 52px;
+  margin-bottom: var(--edge);
+  padding: 8px 20px;
+  border: 0;
+  border-radius: var(--radius-pedal);
+  background: var(--pedal);
+  box-shadow: 0 var(--edge) 0 var(--pedal-edge);
   color: var(--ink);
-  font-weight: 560;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
+}
+
+.screen .btn {
+  box-shadow: 0 var(--edge) 0 #2b3235;
+}
+
+.btn-primary {
+  background: var(--pedal-on);
+  color: var(--screen);
+}
+
+.btn-primary:focus-visible {
+  outline-color: var(--screen);
+  outline-offset: -7px;
+}
+
+.btn-quiet {
+  background: var(--slot);
+}
+
+.btn-small {
+  min-height: 44px;
+  font-size: 17px;
+  padding: 6px 14px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: var(--key);
+  color: var(--screen);
+  font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
-  transition:
-    transform 140ms var(--ease-out),
-    background-color 140ms ease,
-    border-color 140ms ease;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
 }
 
-.btn:hover {
-  background: var(--surface-3);
+.btn:active,
+.key:active {
+  transform: scale(0.96);
 }
 
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn:disabled {
-  opacity: 0.45;
+.btn:disabled,
+.key:disabled,
+:disabled > * .key {
   cursor: not-allowed;
   transform: none;
 }
 
-.btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--lead);
-}
-
-.btn-primary:hover {
-  background: #ffffff;
-}
-
-.btn-quiet {
-  background: transparent;
-  border-color: transparent;
+/* Off is a dark pedal. */
+.btn:disabled {
+  background: var(--slot);
   color: var(--ink-2);
 }
 
-.btn-quiet:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+/* A choice inside a lit pedal; the chosen key is dark. */
+.choice {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
 }
 
-.btn-danger {
-  color: var(--danger);
+.choice-name {
+  font-size: 14px;
 }
 
-.btn-small {
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 13px;
+.keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px;
+  border-radius: var(--radius-pedal);
+  background: var(--pedal-on);
+}
+
+.keys .key[aria-pressed="true"] {
+  background: var(--screen);
+  color: #ffffff;
+}
+
+.keys .key:focus-visible {
+  outline-color: var(--screen);
+  outline-offset: 0;
+}
+
+.keys .key[aria-pressed="true"]:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -6px;
 }
 
 .field {
   display: grid;
   gap: 6px;
+  min-width: 0;
 }
 
 .field > span {
-  font-size: 13px;
-  color: var(--ink-2);
+  font-size: 14px;
 }
 
 .input,
 .select,
 .textarea {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line-strong);
-  background: var(--lead);
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--slot);
+  color: var(--ink);
+}
+
+.screen .field > span,
+.field > span {
   color: var(--ink);
 }
 
 .input::placeholder,
 .textarea::placeholder {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
-.input:focus-visible,
-.select:focus-visible,
-.textarea:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 0;
-  border-color: transparent;
+input[type="file"].input::file-selector-button {
+  margin-right: 12px;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: var(--key);
+  color: var(--screen);
+  font: inherit;
+  padding: 4px 12px;
 }
 
 .select {
   appearance: none;
   padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23b6b3ad' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23f4f6f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
 }
 
 .textarea {
   min-height: 320px;
-  font-family: var(--font);
   line-height: 1.6;
   resize: vertical;
 }
 
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  gap: 2px;
-  border-radius: var(--radius);
-  background: var(--lead);
-  border: 1px solid var(--line);
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.segmented button {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink-2);
-  font-weight: 560;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.segmented button[aria-pressed="true"] {
-  background: var(--surface-3);
-  color: var(--ink);
-}
-
-.error-text {
-  color: var(--danger);
-  font-size: 14px;
+.problem svg {
+  flex: none;
 }
 
 .muted {
@@ -291,4 +349,18 @@ textarea {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --edge: 5px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .btn {
+    font-size: 17px;
+  }
 }

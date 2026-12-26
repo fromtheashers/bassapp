@@ -1,67 +1,45 @@
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--lead);
-  border-bottom: 1px solid var(--line);
-}
-
 .inner {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 var(--gutter);
-  height: 56px;
+  padding: 16px var(--gutter) 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 20px;
   font-weight: 700;
-  font-size: 16px;
   text-decoration: none;
-  letter-spacing: -0.01em;
 }
 
 .nav {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .nav a,
 .nav button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--ink-2);
-  text-decoration: none;
-  font-weight: 540;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 140ms ease, background-color 140ms ease;
-}
-
-.nav a:hover,
-.nav button:hover {
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.nav a[aria-current="page"] {
-  color: var(--ink);
-  background: var(--surface-2);
+  min-height: 44px;
+  font-size: 17px;
+  padding: 6px 14px;
 }
 
 .main {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 24px var(--gutter) 80px;
+  padding: 20px var(--gutter) 64px;
+}
+
+/* The practice screen has the whole window. */
+.full {
+  height: 100dvh;
 }
 
 .notice {

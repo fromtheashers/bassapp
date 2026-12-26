@@ -2,7 +2,7 @@
 
 Spotify gives the app song search, titles, artists and artwork. It does not give the app any audio: that comes from YouTube, as in guitar-app. This step is optional, because a YouTube link already fills in the title and artist.
 
-You can do steps 1 to 3 now. Step 4 needs the site, which isn't built yet.
+Do step 4 after the site is deployed (see the [README](../README.md)).
 
 I couldn't open Spotify's site from the build environment, so these steps come from search results of its official pages. A button may be named slightly differently.
 
@@ -28,18 +28,25 @@ I couldn't open Spotify's site from the build environment, so these steps come f
 3. Click **View client secret** and copy that too.
 4. Treat the secret like a password. Don't paste it into a chat, an email or GitHub.
 
-## Step 4: Add the keys to the site (after it is built)
+## Step 4: Add the keys to the site
 1. Open https://dash.cloudflare.com and log in.
 2. Go to **Workers & Pages** and open the bass app.
 3. Open **Settings**, then **Variables and Secrets**.
 4. Add a secret named `SPOTIFY_CLIENT_ID` and paste your Client ID.
 5. Add a second secret named `SPOTIFY_CLIENT_SECRET` and paste your client secret.
 6. Click **Deploy** to save.
-7. Open the site, go to **Add song** and search for a song you know. Results with artwork mean it works.
+7. Open the site and click **Add song**, then **Find the title, artist and artwork on Spotify (optional)**. Type a song you know and click **Search**. Results with artwork mean it works.
+
+If you prefer the terminal, open one in the project folder and run these two lines instead of steps 1 to 6. Paste each key when asked.
+
+```
+npx wrangler secret put SPOTIFY_CLIENT_ID
+npx wrangler secret put SPOTIFY_CLIENT_SECRET
+```
 
 ## If it doesn't work
-- **"Invalid client":** one of the keys was copied wrongly. Repeat step 3.
-- **403 error:** check that Premium is active on the account that owns the Spotify app.
+- **"Spotify didn't accept the site's keys":** one of the keys was copied wrongly. Repeat steps 3 and 4.
+- **"Spotify search didn't work":** check that Premium is active on the account that owns the Spotify app.
 - **Secret leaked:** in the app's Settings on Spotify, create a new client secret, then update the secret in Cloudflare.
 
 ## Why Spotify can't supply the audio

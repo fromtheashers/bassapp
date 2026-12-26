@@ -29,4 +29,9 @@ describe("Site", () => {
     for (const text of ["Songs", "Add song", "Sign out"]) expect(html).toContain(text);
     expect(html).not.toContain('type="password"');
   });
+
+  it("gives the practice screen the whole window", () => {
+    expect(render("/songs/abc", true)).not.toContain("<nav");
+    expect(render("/songs/abc/edit", true)).toContain("<nav");
+  });
 });

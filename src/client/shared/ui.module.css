@@ -1,0 +1,37 @@
+.note {
+  background: var(--screen);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+.note summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 52px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.note summary::-webkit-details-marker {
+  display: none;
+}
+
+.how {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.note ol {
+  margin: 0;
+  padding: 0 0 16px 22px;
+  display: grid;
+  gap: 8px;
+}
+
+.note code {
+  overflow-wrap: anywhere;
+}

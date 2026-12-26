@@ -47,7 +47,7 @@ export function SignInPage({ configured, onSignedIn }: { configured: boolean; on
           />
         </label>
         {error && (
-          <p className="error-text" role="alert">
+          <p className="problem" role="alert">
             {error}
           </p>
         )}
