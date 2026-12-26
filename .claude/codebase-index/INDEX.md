@@ -56,3 +56,7 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 - Spotify rejects `localhost` as a redirect address; use `127.0.0.1`.
 - YouTube blocks cloud servers, so a real YouTube fetch can only be tested on the user's computer.
 - No audio is stored, uploads included: memory only in the helper (3 most recent songs), never on disk, on Workers or in D1. The user chose this over a stored library.
+
+## Design
+- `DESIGN.md`: visual direction, tokens, motion and layout rules. Read before any UI work.
+- `docs/design/practice-mock.html`: silent working mock of the practice screen (font embedded; reference only, not app code).

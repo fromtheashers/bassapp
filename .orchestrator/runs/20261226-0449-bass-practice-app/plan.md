@@ -128,3 +128,14 @@ After delivery checks pass, up to 3 low-risk application performance and user ex
 ## Cost
 5 delivery workers: 4 opus, 1 sonnet. Up to 3 improvement workers. Revision budget: 1 round per workstream.
 Running cost: designed for the free plans of Cloudflare Workers, D1 and quick tunnels.
+
+## Addition, 2026-12-26: visual direction (user request)
+
+The user asked for the Emil Kowalski, taste and impeccable skills to guide the UI, with inspiration from awwwards.com.
+- Direction and rules: `DESIGN.md`; working reference: `docs/design/practice-mock.html`. Look awaiting the user's yes.
+- WS-4 and WS-5 must follow `DESIGN.md` and read the three skills before UI work (emil-design-eng plugin;
+  `design-taste-frontend` app-screens rules and `impeccable` operate/craft-floor in the guitar-app clone's `.claude/skills/`).
+- The shell from WS-1 (`styles.css`, header, sign-in, ChartView, SongGlance) is restyled to match in WS-5, which gets
+  write access to those files for it.
+- Added acceptance check for WS-4 and WS-5: the taste inspector (`scripts/inspect.mjs --app`) reports 0 failures, or each
+  one left is explained; screenshots at the five sizes in `DESIGN.md`, in full colour and low light.
