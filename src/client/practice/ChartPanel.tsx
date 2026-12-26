@@ -10,6 +10,18 @@ import { useNow, type NowStore } from "./now";
 import { FILLS } from "./settings";
 import styles from "./ChartPanel.module.css";
 
+/** What `onKey` in Practice.tsx does. */
+const KEYS: [keys: string[], action: string][] = [
+  [["Space"], "Play or pause"],
+  [["1"], "Change the bass"],
+  [["2"], "Slower"],
+  [["3"], "Faster"],
+  [["4"], "Loop this section"],
+  [["5"], "Change the fills"],
+  [["Left", "Right"], "Back or forward a bar"],
+  [["Up", "Down"], "Next or previous note, when paused with the chart closed"],
+];
+
 interface Props {
   song: Song;
   model: Model;
@@ -97,6 +109,22 @@ export const ChartPanel = memo(function ChartPanel({ song, model, now, level: ch
               ) : (
                 <p className="muted">No fills yet. They go between sections, so the chart needs at least two sections with chord times.</p>
               )}
+            </section>
+            <section className={styles.shortcuts}>
+              <h3>Keys</h3>
+              <dl>
+                {KEYS.map(([keys, action]) => (
+                  <div key={action}>
+                    <dt>
+                      {keys.map((k) => (
+                        <kbd key={k}>{k}</kbd>
+                      ))}
+                    </dt>
+                    <dd>{action}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="muted">A foot pedal that sends key presses can use these too.</p>
             </section>
             <Link className={`btn btn-small ${styles.edit}`} to={`/songs/${song.id}/edit`}>
               Edit this song

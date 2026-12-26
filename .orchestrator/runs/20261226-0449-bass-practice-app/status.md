@@ -1,6 +1,6 @@
 # Status
 - Run ID: 20261226-0449-bass-practice-app
-- Phase: DELIVERY VERIFIED (plan revision 5). Improvement pass running.
+- Phase: DELIVERED (plan revision 5)
 - Goal: web app for learning songs on bass guitar. User asked to plan first and not build, and for a project map.
 - Worker type: orch-worker (loaded in this session).
 - User decisions (2026-12-26): reuse guitar-app code; get audio from YouTube the way guitar-app does; host on workers.dev; don't store audio (saved song list with charts and notes only).
@@ -27,3 +27,4 @@ The user likes design 6's practicality and design 3's uniqueness; design 7 combi
 Design 7 chosen by the user 2026-12-26; rules in the root `DESIGN.md`. It replaces the plan's "full colour and low light" check: there is one dark theme.
 Wave 2 reviewed and accepted 2026-12-26. Next: WS-4 (practice screen), then integration, improvement pass and `final.md`.
 Wave 3 accepted 2026-12-26. Next: whole-app check (phase 5), improvement pass, `final.md`.
+Delivered 2026-12-26: three improvements kept, `final.md` written. The user deploys and tries real songs next.

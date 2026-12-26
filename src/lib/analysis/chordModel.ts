@@ -54,8 +54,14 @@ function load() {
   return loading;
 }
 
+/** Starts the download ahead of need. A failure is silent here: the draft tries again. */
+export function warmChordModel(): void {
+  load().catch(() => {});
+}
+
 export async function chordProbabilities(frames: CqtFrames, onWindow?: (fraction: number) => void): Promise<ChordProbs> {
-  const { ort, session } = await load();
+  // One more try: the early load may fail while this call is already waiting on it.
+  const { ort, session } = await load().catch(load);
   const n = frames.times.length;
   const windows = Math.ceil(n / WINDOW);
   const probs = new Float32Array(n * CLASSES);

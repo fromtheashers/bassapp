@@ -38,7 +38,7 @@ export function Pedals({ now, mix, speed, loop, fills, fillCount, playing, end, 
   return (
     <section className={styles.pedals} aria-label="Controls">
       <Pedal name="Bass" lit className={styles.bass}>
-        <div className={styles.three} role="group" aria-label="Bass">
+        <div className={styles.three} role="group" aria-label="Bass" aria-keyshortcuts="1">
           {MIXES.map(([m, word]) => (
             <button type="button" key={m} aria-pressed={m === mix} onClick={() => onMix(m)}>
               {word}
@@ -48,28 +48,28 @@ export function Pedals({ now, mix, speed, loop, fills, fillCount, playing, end, 
       </Pedal>
       <Pedal name="Speed" lit className={styles.speed}>
         <div className={styles.dial}>
-          <button type="button" className={styles.foot} aria-label="Slower" onClick={() => onSpeed(-1)}>
+          <button type="button" className={styles.foot} aria-label="Slower" aria-keyshortcuts="2" onClick={() => onSpeed(-1)}>
             <Sign d="M5 12h14" />
           </button>
           <output aria-label="Speed">{Math.round(speed * 100)}%</output>
-          <button type="button" className={styles.foot} aria-label="Faster" onClick={() => onSpeed(1)}>
+          <button type="button" className={styles.foot} aria-label="Faster" aria-keyshortcuts="3" onClick={() => onSpeed(1)}>
             <Sign d="M5 12h14M12 5v14" />
           </button>
         </div>
       </Pedal>
       <Pedal name="Loop" lit={loop !== null} className={styles.loop}>
         <span className={styles.value}>{loop ?? "Off"}</span>
-        <button type="button" className={styles.foot} aria-pressed={loop !== null} aria-label="Loop this section" onClick={onLoop} />
+        <button type="button" className={styles.foot} aria-pressed={loop !== null} aria-label="Loop this section" aria-keyshortcuts="4" onClick={onLoop} />
       </Pedal>
       <Pedal name="Fills" lit={fills !== "off"} className={styles.fills}>
         <span className={styles.value}>{fills !== "off" && !fillCount ? "None here" : fillWord}</span>
-        <button type="button" className={styles.foot} aria-label={`Suggested fills: ${fillWord}. Change`} onClick={onFills} />
+        <button type="button" className={styles.foot} aria-label={`Suggested fills: ${fillWord}. Change`} aria-keyshortcuts="5" onClick={onFills} />
       </Pedal>
       <Pedal name="Play" lit={playing} className={styles.play}>
         <span className={styles.value}>
           <PlayTime now={now} end={end} />
         </span>
-        <button type="button" className={styles.foot} aria-label={playing ? "Pause" : "Play"} onClick={onPlay}>
+        <button type="button" className={styles.foot} aria-label={playing ? "Pause" : "Play"} aria-keyshortcuts="Space" onClick={onPlay}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d={playing ? "M5 3h5v18H5zM14 3h5v18h-5z" : "M6 3l15 9-15 9z"} />
           </svg>

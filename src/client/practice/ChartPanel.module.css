@@ -88,8 +88,50 @@
   max-width: 60ch;
 }
 
+.shortcuts dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.shortcuts dl div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.shortcuts dt {
+  display: flex;
+  gap: 4px;
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+.shortcuts kbd {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: var(--radius-key);
+  background: var(--key);
+  color: var(--screen);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .edit {
   justify-self: start;
+}
+
+/* Phones have no keys to press. Tablets keep the list: a foot pedal may be connected. */
+@media (hover: none) and (pointer: coarse) and (max-width: 600px) {
+  .side .shortcuts {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {

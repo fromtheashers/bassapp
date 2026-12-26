@@ -60,11 +60,27 @@
   height: auto;
 }
 
+.saved {
+  overflow-wrap: anywhere;
+}
+
+/* Clear of the focus ring round the link field. */
+.saved:not(:empty) {
+  margin-top: 10px;
+}
+
+.saved a,
 .art a,
 .resultName a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* On its own line, so that its height doesn't pull the sentence's lines apart. */
+.saved a {
+  display: flex;
+  width: fit-content;
 }
 
 .spotify summary {

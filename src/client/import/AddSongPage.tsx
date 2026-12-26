@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { guessSong, type VideoFacts } from "@/lib/videoInfo";
 import { youtubeId } from "@/lib/youtube";
-import type { Song } from "@/lib/types";
-import { api, updateSong } from "../shared/api";
+import type { Song, SongSummary } from "@/lib/types";
+import { api, listSongs, updateSong } from "../shared/api";
 import { useWakeLock } from "../shared/useWakeLock";
 import { Choice, HelperNote, Problem } from "../shared/ui";
 import { needsFiveStrings, runImport, STEPS, titleFromFile, type Audio, type Details, type Progress, type Step } from "./flow";
 import { videoFacts } from "./videoFacts";
+import { savedSong } from "./saved";
 import { SpotifySearch } from "./SpotifySearch";
 import styles from "./AddSongPage.module.css";
 
@@ -33,6 +34,8 @@ export default function AddSongPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "form" });
   const [looking, setLooking] = useState(false);
   const [over, setOver] = useState(false);
+  const [songs, setSongs] = useState<SongSummary[]>([]);
+  const askedSongs = useRef(false);
   const run = useRef<AbortController | null>(null);
   const latest = useRef(details);
   /** Fields the person typed or picked; nothing overwrites those. */
@@ -42,6 +45,7 @@ export default function AddSongPage() {
   }, [details]);
 
   const videoId = youtubeId(link);
+  const saved = savedSong(songs, videoId);
   const working = phase.kind === "working";
   useWakeLock(working);
 
@@ -60,6 +64,13 @@ export default function AddSongPage() {
       latest.current = next;
       return next;
     });
+
+  // The song list is loaded once, to say when a link's song is already saved. Without it, nothing is said.
+  useEffect(() => {
+    if (!videoId || askedSongs.current) return;
+    askedSongs.current = true;
+    listSongs().then(setSongs, () => {});
+  }, [videoId]);
 
   // A pasted link fills in the title and artist by itself.
   useEffect(() => {
@@ -177,21 +188,31 @@ export default function AddSongPage() {
       <HelperNote needed="Start it before adding a song." />
       {phase.kind === "working" && <Working progress={phase.progress} title={details.title} onCancel={cancel} />}
       <form className={`screen ${styles.stack}`} onSubmit={start} noValidate hidden={working}>
-        <label className="field">
-          <span>YouTube link</span>
-          <input
-            className="input"
-            type="url"
-            inputMode="url"
-            placeholder="https://www.youtube.com/watch?v=…"
-            value={link}
-            onChange={(e) => {
-              setLink(e.target.value);
-              setFile(null);
-              setPhase({ kind: "form" });
-            }}
-          />
-        </label>
+        <div>
+          <label className="field">
+            <span>YouTube link</span>
+            <input
+              className="input"
+              type="url"
+              inputMode="url"
+              placeholder="https://www.youtube.com/watch?v=…"
+              value={link}
+              onChange={(e) => {
+                setLink(e.target.value);
+                setFile(null);
+                setPhase({ kind: "form" });
+              }}
+            />
+          </label>
+          {/* Always there, so that a screen reader hears the message arrive. */}
+          <p role="status" className={styles.saved}>
+            {saved && (
+              <>
+                You already have this song: {saved.title}. <Link to={`/songs/${saved.id}`}>Open it</Link>
+              </>
+            )}
+          </p>
+        </div>
         <div className={styles.drop} data-over={over || undefined} onDragEnter={() => setOver(true)} onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}>
           <label className={`btn ${styles.file}`}>
             Choose a song file

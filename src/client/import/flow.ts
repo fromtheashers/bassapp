@@ -1,5 +1,6 @@
 // One press of the button: prepare the song, draft the chart, save. Nothing is
 // saved until everything before it has worked.
+import { warmChordModel } from "@/lib/analysis/chordModel";
 import { prepareSong, uploadSong, type PreparedSong, type Stage } from "@/lib/audio-source";
 import type { Song, SongInput, SongSource } from "@/lib/types";
 import { draftFrom } from "./analyse";
@@ -37,9 +38,10 @@ export interface Deps {
   uploadSong: typeof uploadSong;
   draftFrom: typeof draftFrom;
   createSong: typeof createSong;
+  warmChordModel: typeof warmChordModel;
 }
 
-const real: Deps = { prepareSong, uploadSong, draftFrom, createSong };
+const real: Deps = { prepareSong, uploadSong, draftFrom, createSong, warmChordModel };
 
 export interface Request {
   audio: Audio;
@@ -59,6 +61,8 @@ export async function runImport(req: Request, deps: Deps = real): Promise<Song> 
       onProgress({ ...HELPER_STEPS[stage], ...(sending ? { label: "Sending the file to your home computer" } : {}), percent: stage === "waiting" ? null : percent });
     },
   };
+  // Downloaded while the helper is busy, so the draft doesn't wait for it.
+  deps.warmChordModel();
   onProgress({ step: "prepare", label: "Reaching your home computer", percent: null });
   let prepared: PreparedSong;
   let source: SongSource;

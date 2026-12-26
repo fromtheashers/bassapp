@@ -29,6 +29,14 @@ Risk: Low.
 Verification: browser check and screenshots.
 Decision: EXECUTE. Additive.
 
+## Results (checked by the orchestrator)
+- IMP-1: KEPT. 11.9 s to 1.0 s (0.9, 1.1), same command, same key and chart.
+- IMP-2: KEPT. Browser check re-run, 0 failures.
+- IMP-3: KEPT. The list matches the code. Now also shown on tablets, which the brief had hidden by mistake.
+- With all three in: 196 site tests, 18 helper tests, 31 Python tests, lint, types, build and audit pass. 38 practice checks, 15 import
+  checks and the sound measurements pass.
+- To undo one, copy its files from `baseline/` back over the originals, without the `.txt` ending.
+
 ## Recommended, not executed
 IMP-4 · Performance. Send compressed sound (about 6 MB a song in place of about 40 MB) if the home connection's upload is slow.
 Decision: RECOMMEND. Changes the helper's format and the "sounds like the original" promise. Decide after trying a real song.
