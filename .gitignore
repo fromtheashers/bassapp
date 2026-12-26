@@ -1,6 +1,6 @@
 # songs and separated tracks stay on the computer
 /data/
-/helper/uploads/
+/helper/library/
 *.mp3
 *.wav
 *.flac
