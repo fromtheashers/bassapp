@@ -1,0 +1,22 @@
+# songs and separated tracks stay on the computer
+/data/
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+
+# keys
+.env*
+!.env.example
+
+# dependencies and build output
+/node_modules
+/.next/
+/public/ort/
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+.venv/
+__pycache__/
+.DS_Store
