@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@fontsource/chakra-petch": "^6.0.0",
     "hono": "^5.0.6",
     "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",

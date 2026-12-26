@@ -64,4 +64,4 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 
 ## Design
 - `docs/design/choose.html`: seven silent working mocks of the practice screen on one page (7 combines 3 and 6); `1-` to `7-*.html` are the same mocks alone, `overview.png` shows the first six. Fonts embedded; reference only, not app code.
-- `docs/design/1-painted-bass.md`: written rules for design 1. The chosen design gets a root `DESIGN.md`; until then no design is settled.
+- `DESIGN.md`: the chosen design (7) and its rules. Read before any UI work. `docs/design/1-painted-bass.md` is a rejected alternative.

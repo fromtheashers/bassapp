@@ -11,9 +11,9 @@
 |---|---|---|---|---|
 | WS-1 | opus | a33646c4de2d8bfc9 | ACCEPTED | 0 |
 | WS-2 | opus | afbf5110757c92776 | ACCEPTED except setup scripts, unproven until run on the user's computer | 0 |
-| WS-3 | opus | - | not started | 0 |
+| WS-3 | opus | (see below) | running | 0 |
 | WS-4 | opus | - | not started | 0 |
-| WS-5 | sonnet | - | not started | 0 |
+| WS-5 | sonnet | (see below) | running | 0 |
 
 - Network: huggingface.co and dl.fbaipublicfiles.com allowed on the Default environment (user approved 2026-12-26).
 - Reference clone: `/home/user/fromtheashers/guitar-app` at d914ef4, read-only, public. Re-clone if missing.
@@ -24,3 +24,4 @@ session, so its pages were read through search results and the taste skill's not
 
 Wave 1 reviewed and accepted 2026-12-26 (`review.md`). Next: brief wave 2 (WS-3, WS-5). WS-5's screens wait for the design choice.
 The user likes design 6's practicality and design 3's uniqueness; design 7 combines them.
+Design 7 chosen by the user 2026-12-26; rules in the root `DESIGN.md`. It replaces the plan's "full colour and low light" check: there is one dark theme.
