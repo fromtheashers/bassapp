@@ -56,3 +56,17 @@ Whole project: 161 tests, lint, types and build pass. Only each worker's own fil
 | 8 | Pass | Screens viewed at 1440 and 390 px. The inspector's one failure is the solid pedal edge that DESIGN.md asks for. |
 
 Known gap: the browser's Back button doesn't warn about unsaved edits, but the unsaved text is kept and offered again.
+
+## Wave 3, 2026-12-26 (checks re-run by the orchestrator)
+
+### WS-4 Practice screen: ACCEPTED, with one fix by the orchestrator
+| # | Result | Evidence |
+|---|---|---|
+| 1 | Pass | Sound measurements re-run, no missed clicks; both tracks share one node, so they can't drift. Worker measured 0.02 ms after 3 minutes. |
+| 2, 3, 7, 8 | Pass | 38 of 38 behaviour checks re-run. Fills: plucked bass sounds and the recorded bass drops out; silent with no bass. |
+| 4 | Fail, then pass | A fix was lost if the user left at once and saved in the chart editor, which had opened the old notes. Fixed in `shared/api.ts` (opening a song waits for its save), with tests; the same browser scenario now keeps it. |
+| 5, 9 | Pass | Viewed at 1440, 390 and 360 px beside the mock. |
+| 6 | Pass | At 100% the recording is played untouched. |
+
+The worker's open question, the site refusing the helper's address, was its test's plain `http` address: with `https` the
+helper's own report is accepted and saved. Not judged by ear: nobody has listened to slowed-down sound yet.

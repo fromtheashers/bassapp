@@ -12,7 +12,7 @@
 | WS-1 | opus | a33646c4de2d8bfc9 | ACCEPTED | 0 |
 | WS-2 | opus | afbf5110757c92776 | ACCEPTED except setup scripts, unproven until run on the user's computer | 0 |
 | WS-3 | opus | a7db78ea750d07abb | ACCEPTED | 0 |
-| WS-4 | opus | - | running | 0 |
+| WS-4 | opus | a1e1ea7266749ea65 | ACCEPTED | 0 |
 | WS-5 | sonnet | a2e44c1f2a6370565 | ACCEPTED | 0 |
 
 - Network: huggingface.co and dl.fbaipublicfiles.com allowed on the Default environment (user approved 2026-12-26).
@@ -26,3 +26,4 @@ Wave 1 reviewed and accepted 2026-12-26 (`review.md`). Next: brief wave 2 (WS-3,
 The user likes design 6's practicality and design 3's uniqueness; design 7 combines them.
 Design 7 chosen by the user 2026-12-26; rules in the root `DESIGN.md`. It replaces the plan's "full colour and low light" check: there is one dark theme.
 Wave 2 reviewed and accepted 2026-12-26. Next: WS-4 (practice screen), then integration, improvement pass and `final.md`.
+Wave 3 accepted 2026-12-26. Next: whole-app check (phase 5), improvement pass, `final.md`.

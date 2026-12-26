@@ -48,7 +48,29 @@ export const signIn = (passcode: string) => api("/api/session", { method: "POST"
 export const signOut = () => api("/api/session", { method: "DELETE" });
 
 export const listSongs = (signal?: AbortSignal) => api<SongSummary[]>("/api/songs", { signal });
-export const getSong = (id: string, signal?: AbortSignal) => api<Song>(songPath(id), { signal });
+
+/** Saves on their way, by song. */
+const saving = new Map<string, Promise<unknown>>();
+
+/** Opens a song, once any save of it has landed. Otherwise a page opened straight after
+ * a change would show the old song, and saving there would undo the change. */
+export async function getSong(id: string, signal?: AbortSignal): Promise<Song> {
+  while (saving.has(id)) {
+    await saving.get(id)!.catch(() => {});
+    await new Promise((r) => setTimeout(r)); // lets a save that was waiting behind it begin
+  }
+  return api<Song>(songPath(id), { signal });
+}
+
+export function updateSong(id: string, song: SongInput): Promise<Song> {
+  const save = api<Song>(songPath(id), { method: "PUT", body: song });
+  saving.set(id, save);
+  const done = () => {
+    if (saving.get(id) === save) saving.delete(id);
+  };
+  save.then(done, done);
+  return save;
+}
+
 export const createSong = (song: SongInput) => api<Song>("/api/songs", { method: "POST", body: song });
-export const updateSong = (id: string, song: SongInput) => api<Song>(songPath(id), { method: "PUT", body: song });
 export const deleteSong = (id: string) => api(songPath(id), { method: "DELETE" });

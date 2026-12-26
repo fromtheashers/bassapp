@@ -6,7 +6,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Overview
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
-- State: foundation and home helper built and reviewed. Song list, import, chart editor and bass engine built and reviewed. The practice page is a placeholder. Entries marked (planned) do not exist.
+- State: foundation and home helper built and reviewed. all parts built and reviewed. Not yet deployed or tried with a real YouTube song.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
 - Stack: Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.
@@ -22,12 +22,13 @@ Read this before exploring. Open a file only when the task needs its contents.
 - `src/client/`: `App.tsx` (routes, sign-in gate), `styles.css` (tokens and shared classes), `shared/` (`api.ts` for all calls to the site, sign-in, chart view, chord diagram, wake lock). `shared/ui.tsx`: Problem, Choice, HelperNote.
   - `library/`: song list, search, sort, delete. `import/`: `flow.ts` (the whole import in order), `analyse.ts` (reads the helper's files, runs the chord and beat code), Spotify search.
   - `editor/`: chart editor; `remap.ts` keeps chord times, note corrections and string numbers right when the chart or bass changes; `draft.ts` keeps unsaved text in the browser.
-  - `practice/`: placeholder. `/songs/:id` has no site header.
+  - `practice/` (`/songs/:id`, no site header): `Practice.tsx` (state, keys, actions), `road.ts` (canvas drawing), `model.ts` (what is on the road, and what is playing at a time), `now.ts` (current note without re-rendering each frame), `useAudio.ts` (sound from the helper), `edits.ts` and `useNoteFixes.ts` (note corrections, undo, saving), `ChartPanel.tsx`, `FixBar.tsx`, `Pedals.tsx`, `settings.ts`.
+  - `shared/api.ts`: `getSong` waits for a save in progress, so a page never opens on old notes.
 - `src/lib/types.ts`: `Song`, `BassNote`, `SongSource`, the shared shapes. `brand.ts`: the app's name.
 - `src/lib/music/`, `src/lib/analysis/`, `src/lib/audio/`: copied from guitar-app (chords and charts, beats and chord model, pitch shift).
 - `src/lib/bass/`: `positions.ts` (string and fret for a whole line), `bars.ts` (bars and beats in seconds), `fills.ts` (suggested fills). Import from `index.ts`.
 - `src/lib/audio-source/`: `prepareSong`, `uploadSong`, `helperStatus`: the browser side of the helper.
-- `src/lib/player/`: (planned) synced playback.
+- `src/lib/player/`: `player.ts` (play, seek, speed, loop, fills, silent clock without sound), `engine.ts` (Web Audio: untouched recording at 100%, stretch node below), `timeline.ts` (position maths), `pluck.ts` (bass sound for fills).
 - `migrations/0001_init.sql`: songs, helper status, sign-in attempts.
 - `helper/helper.mjs`: home server: passes, queue, 3-song memory, yt-dlp, video info, tunnel. `helper/bassworker/`: Python: decode, separate, tracks, notes. `setup.ps1` (Windows), `setup.sh` (Mac), never run on a real computer yet.
 - `public/models/`: chord model with its licence. `public/ort/`: copied in by `scripts/copy-ort.mjs`, not in git.
@@ -37,7 +38,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 - Helper: `node --test helper/test/`; `helper/.venv/bin/python -m pytest helper` (add `-m real` for the real model).
 - `npm run deploy` is for the user only.
 
-## Key flow (the browser and practice parts are planned)
+## Key flow
 YouTube link → site signs a 2-minute pass → browser takes it to the home helper through its tunnel → yt-dlp → Demucs (`bass.flac`, `backing.flac`) → pYIN (`bass-notes.json`) → browser drafts chords and beats from `harmony.wav` and `drums.wav` → song saved in D1 → practice screen maps notes to frets and suggests fills. Audio never passes through the Worker. File upload is the backup source. Exact formats are in `plan.md`.
 
 ## What to take from guitar-app

@@ -1,0 +1,178 @@
+.bar {
+  display: grid;
+  grid-template-columns: 1.25fr 1.2fr 1fr 1fr 1.25fr;
+  gap: 12px;
+}
+
+.part {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 122px;
+  padding: 10px 14px;
+  border-radius: var(--radius-pedal);
+  background: var(--pedal-on);
+  box-shadow: 0 var(--edge) 0 var(--pedal-edge);
+  color: var(--screen);
+}
+
+.part :focus-visible {
+  outline-color: var(--screen);
+}
+
+.part :global(.key) {
+  min-width: 44px;
+  padding: 0;
+}
+
+.part :disabled {
+  opacity: 0.55;
+}
+
+.which {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.which p {
+  display: grid;
+  text-align: center;
+}
+
+.which b {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+
+.keys [aria-pressed="true"] {
+  background: var(--screen);
+  color: #ffffff;
+}
+
+.keys [aria-pressed="true"]:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -6px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.pair b {
+  min-width: 26px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+}
+
+.actions :global(.btn) {
+  padding: 4px 6px;
+}
+
+/* Said under the screen's edge, without taking a row of its own. */
+.save {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 22px;
+  padding-inline: 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 1240px) {
+  .bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .which,
+  .strings {
+    grid-column: span 2;
+    min-height: 76px;
+  }
+
+  .strings {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .pairs {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+  }
+
+  .part {
+    gap: 6px;
+    min-height: 0;
+    padding: 6px 8px;
+  }
+
+  .which,
+  .strings {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .which p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 8px;
+  }
+
+  .pairs {
+    grid-column: auto;
+    font-size: 14px;
+  }
+
+  .pair {
+    gap: 4px;
+  }
+
+  .pair b {
+    min-width: 20px;
+    font-size: 17px;
+  }
+
+  .actions {
+    gap: 5px;
+  }
+
+  .actions :global(.btn) {
+    padding: 4px 2px;
+    font-size: 14px;
+  }
+
+  .save {
+    min-height: 0;
+  }
+}
