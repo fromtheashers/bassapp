@@ -58,5 +58,5 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 - No audio is stored, uploads included: memory only in the helper (3 most recent songs), never on disk, on Workers or in D1. The user chose this over a stored library.
 
 ## Design
-- `DESIGN.md`: visual direction, tokens, motion and layout rules. Read before any UI work.
-- `docs/design/practice-mock.html`: silent working mock of the practice screen (font embedded; reference only, not app code).
+- `docs/design/choose.html`: six silent working mocks of the practice screen on one page; `1-` to `6-*.html` are the same mocks alone, `overview.png` shows all six. Fonts embedded; reference only, not app code.
+- `docs/design/1-painted-bass.md`: written rules for design 1. The chosen design gets a root `DESIGN.md`; until then no design is settled.

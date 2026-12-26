@@ -132,7 +132,7 @@ Running cost: designed for the free plans of Cloudflare Workers, D1 and quick tu
 ## Addition, 2026-12-26: visual direction (user request)
 
 The user asked for the Emil Kowalski, taste and impeccable skills to guide the UI, with inspiration from awwwards.com.
-- Direction and rules: `DESIGN.md`; working reference: `docs/design/practice-mock.html`. Look awaiting the user's yes.
+- Six candidate looks in `docs/design/` (open `choose.html`). The user picks one; it becomes the root `DESIGN.md`. No UI work starts before that.
 - WS-4 and WS-5 must follow `DESIGN.md` and read the three skills before UI work (emil-design-eng plugin;
   `design-taste-frontend` app-screens rules and `impeccable` operate/craft-floor in the guitar-app clone's `.claude/skills/`).
 - The shell from WS-1 (`styles.css`, header, sign-in, ChartView, SongGlance) is restyled to match in WS-5, which gets

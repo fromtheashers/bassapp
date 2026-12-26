@@ -19,8 +19,8 @@ typography:
 rounded: { small: "5px", control: "8px" }
 ---
 
-Working reference: `docs/design/practice-mock.html` (open it in a browser, press play).
-Where this file and the mock differ, this file wins. Set 2026-12-26 at the user's request; it replaces
+Working reference: `docs/design/1-painted-bass.html` (open it in a browser, press play).
+Design 1 of 6. The user is choosing; the chosen one becomes the root `DESIGN.md`. Set 2026-12-26. It would replace
 the first "stained glass" look carried over from guitar-app.
 
 ## Idea
