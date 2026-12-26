@@ -28,3 +28,4 @@ Design 7 chosen by the user 2026-12-26; rules in the root `DESIGN.md`. It replac
 Wave 2 reviewed and accepted 2026-12-26. Next: WS-4 (practice screen), then integration, improvement pass and `final.md`.
 Wave 3 accepted 2026-12-26. Next: whole-app check (phase 5), improvement pass, `final.md`.
 Delivered 2026-12-26: three improvements kept, `final.md` written. The user deploys and tries real songs next.
+Deployed 2026-12-26 through Cloudflare builds from `main`; pages, passcode lock and database checked on the live site.
