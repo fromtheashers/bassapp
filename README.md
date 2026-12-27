@@ -122,4 +122,5 @@ Checks: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
 | `The database isn't set up yet` | Run `npm run deploy` again and answer `y` to the migration question. |
 | `Too many wrong passcodes` | Wait 15 minutes. |
 | The helper is off | See [helper/README.md](helper/README.md), "Check it is running". |
+| No sound on a phone | Wait until the loading line above the notes is gone, turn the volume up while the song plays, and check it isn't sent to a Bluetooth speaker. On an iPhone, also try turning silent mode off. |
 | A YouTube song won't prepare | Update the helper, or choose a song file instead. |

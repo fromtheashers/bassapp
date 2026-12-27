@@ -34,7 +34,7 @@ export function Practice({ song: stored }: { song: Song }) {
   const song = useMemo(() => ({ ...stored, bassNotes: fixes.notes }), [stored, fixes.notes]);
   const [player] = useState(() => new Player({ duration: buildModel(stored, NO_FILLS).end, speed, mix }));
   const [now] = useState(() => new NowStore());
-  const { playing, duration } = useSyncExternalStore(player.subscribe, player.getState);
+  const { playing, duration, blocked } = useSyncExternalStore(player.subscribe, player.getState);
   const audio = useAudio(stored, player);
 
   const [loopSection, setLoopSection] = useState<number | null>(null);
@@ -269,7 +269,7 @@ export function Practice({ song: stored }: { song: Song }) {
             Chart
           </button>
         </div>
-        <AudioStrip song={song} audio={audio} hasBars={model.bars.length > 0} />
+        <AudioStrip song={song} audio={audio} hasBars={model.bars.length > 0} blocked={blocked} />
         <div className={styles.road}>
           <RoadView model={model} player={player} now={now} picked={fixing ? picked : null} describedBy="now-note now-bar" onPick={startFixing} />
           <NoteReadout model={model} now={now} id="now-note" />

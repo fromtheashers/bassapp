@@ -8,19 +8,26 @@ interface Props {
   song: Song;
   audio: ReturnType<typeof useAudio>;
   hasBars: boolean;
+  /** The song is loaded and playing, but the browser won't let the sound out. */
+  blocked: boolean;
 }
 
 /** One line above the road: how the sound is coming along, or what is missing. Gone when all is well. */
-export function AudioStrip({ song, audio, hasBars }: Props) {
+export function AudioStrip({ song, audio, hasBars, blocked }: Props) {
   const { phase, retry, chooseFile } = audio;
   const lacks = !song.bassNotes.length && !hasBars ? "bass notes or chord times" : !song.bassNotes.length ? "bass notes" : !hasBars ? "chord times" : null;
-  if (phase.kind === "ready" && !lacks) return null;
+  if (phase.kind === "ready" && !lacks && !blocked) return null;
   return (
     <div className={styles.strip}>
       {lacks && (
         <div className={styles.line}>
           <p>This song has no {lacks} yet.</p>
           <Link to={`/songs/${song.id}/edit`}>Open the editor</Link>
+        </div>
+      )}
+      {blocked && (
+        <div className={styles.line}>
+          <Problem>This device is holding the sound back. Press pause, then play again.</Problem>
         </div>
       )}
       {phase.kind === "preparing" && (

@@ -6,7 +6,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Overview
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
-- State: all parts built and reviewed. Not yet tried with a real YouTube song.
+- State: all parts built and reviewed. Real YouTube songs work on the user's PC.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
 - Stack: Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.
@@ -28,7 +28,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 - `src/lib/music/`, `src/lib/analysis/`, `src/lib/audio/`: copied from guitar-app (chords and charts, beats and chord model, pitch shift).
 - `src/lib/bass/`: `positions.ts` (string and fret for a whole line), `bars.ts` (bars and beats in seconds), `fills.ts` (suggested fills). Import from `index.ts`.
 - `src/lib/audio-source/`: `prepareSong`, `uploadSong`, `helperStatus`: the browser side of the helper.
-- `src/lib/player/`: `player.ts` (play, seek, speed, loop, fills, silent clock without sound), `engine.ts` (Web Audio: untouched recording at 100%, stretch node below), `timeline.ts` (position maths), `pluck.ts` (bass sound for fills).
+- `src/lib/player/`: `player.ts` (play, seek, speed, loop, fills, silent clock without sound, `blocked` when the browser holds sound back, iPhone silent-switch setting), `engine.ts` (Web Audio: untouched recording at 100%, stretch node below), `timeline.ts` (position maths), `pluck.ts` (bass sound for fills).
 - `migrations/0001_init.sql`: songs, helper status, sign-in attempts.
 - `helper/helper.mjs`: home server: passes, queue, 3-song memory, yt-dlp, video info, tunnel. `helper/bassworker/`: Python: decode, separate, tracks, notes. `setup.ps1` (Windows), `setup.sh` (Mac), never run on a real computer yet.
 - `public/models/`: chord model with its licence. `public/ort/`: copied in by `scripts/copy-ort.mjs`, not in git.

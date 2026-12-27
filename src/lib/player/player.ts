@@ -13,8 +13,19 @@ export interface PlayerState {
   loop: Loop | null;
   /** Both tracks are loaded. */
   hasSound: boolean;
+  /** Playing, with the tracks loaded, but the browser won't let the sound out. */
+  blocked: boolean;
   duration: number;
 }
+
+/** Safari's way of saying what a page's sound is for. Other browsers don't have it. */
+interface AudioSession {
+  type: "auto" | "playback";
+}
+const soundIs = (type: AudioSession["type"]) => {
+  const session = (navigator as Navigator & { audioSession?: AudioSession }).audioSession;
+  if (session) session.type = type;
+};
 
 export const SLOWEST = 0.5;
 export const SPEED_STEP = 0.05;
@@ -40,7 +51,7 @@ export class Player {
   private life = 0;
 
   constructor(options: { duration: number; speed?: number; mix?: Mix }) {
-    this.state = { playing: false, speed: options.speed ?? 1, mix: options.mix ?? "full", loop: null, hasSound: false, duration: options.duration };
+    this.state = { playing: false, speed: options.speed ?? 1, mix: options.mix ?? "full", loop: null, hasSound: false, blocked: false, duration: options.duration };
   }
 
   // ---- What the page reads ----
@@ -70,6 +81,7 @@ export class Player {
     if (running) await this.engine?.prepareStretchIf(this.state.speed).catch(() => {});
     if (run !== this.run) return; // paused again, or something else happened meanwhile
     this.useClock(running);
+    this.set({ blocked: !running && this.state.hasSound });
     this.launch(this.position());
     this.ticker ??= setInterval(this.tick, TICK_MS);
   }
@@ -78,7 +90,7 @@ export class Player {
     if (!this.state.playing) return;
     this.run++;
     this.hold(this.position());
-    this.set({ playing: false });
+    this.set({ playing: false, blocked: false });
   }
 
   seek(time: number) {
@@ -137,7 +149,8 @@ export class Player {
     const run = this.run;
     const running = await this.openAudio();
     if (running) await this.engine?.prepareStretchIf(this.state.speed).catch(() => {});
-    if (run !== this.run || !this.launched() || !running) return;
+    if (run !== this.run || !this.launched()) return;
+    if (!running) return this.set({ blocked: true });
     this.useClock(true);
     this.launch();
   }
@@ -155,7 +168,8 @@ export class Player {
     this.ctx = null;
     this.onAudio = false;
     this.timeline.reset({ at: -Infinity, from: 0, rate: 0, loop: null });
-    this.set({ playing: false, hasSound: false });
+    soundIs("auto");
+    this.set({ playing: false, hasSound: false, blocked: false });
   }
 
   // ---- Clocks ----
@@ -198,6 +212,8 @@ export class Player {
   /** Starts the sound card's clock. False when the browser has none or won't let it run. */
   private async openAudio(): Promise<boolean> {
     if (typeof AudioContext === "undefined") return false;
+    // Without this an iPhone treats the song as a sound effect, and its silent switch mutes it.
+    soundIs("playback");
     if (!this.ctx) {
       const ctx = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: "interactive" });
       this.ctx = ctx;
@@ -257,7 +273,7 @@ export class Player {
     if (!loop && duration && songTime(this.timeline.current(heard), heard) >= duration) {
       this.run++;
       this.hold(duration);
-      this.set({ playing: false });
+      this.set({ playing: false, blocked: false });
       return;
     }
     if (!this.onAudio) return;
