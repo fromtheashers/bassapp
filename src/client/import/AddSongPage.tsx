@@ -17,7 +17,7 @@ const NAMES: Record<Step, string> = {
   prepare: "Get the audio",
   separate: "Separate the bass",
   listen: "Find the bass notes",
-  draft: "Work out chords and beats",
+  draft: "Work out the chords",
   save: "Save the song",
 };
 
@@ -278,6 +278,15 @@ function Working({ progress, title, onCancel }: { progress: Progress; title: str
       <ol className={styles.steps}>
         {STEPS.map((step, i) => (
           <li key={step} data-state={i < at ? "done" : i === at ? "now" : "next"} aria-current={i === at ? "step" : undefined}>
+            <span className={styles.node} aria-hidden="true">
+              {i < at ? (
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m3.5 8.5 3 3 6-7" />
+                </svg>
+              ) : (
+                i + 1
+              )}
+            </span>
             <span>{NAMES[step]}</span>
             <span className="tnum">{i < at ? "Done" : i > at ? "Next" : progress.percent === null ? "Working" : `${Math.round(progress.percent)}%`}</span>
             {i === at && <PulseBars percent={progress.percent} className={styles.bar} />}
