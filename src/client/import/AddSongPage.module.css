@@ -181,18 +181,19 @@
   outline-offset: -3px;
 }
 
+/* Under the step's name on a phone; between its name and percentage where there is room. */
 .bar {
   flex: 1 0 100%;
-  height: 8px;
-  background: var(--screen);
-  border-radius: 4px;
-  overflow: hidden;
 }
 
-.bar span {
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  transform-origin: left;
-  transition: transform 200ms var(--ease-out);
+@media (min-width: 761px) {
+  .steps .bar {
+    flex: 0 1 360px;
+    order: 1;
+    margin-left: auto;
+  }
+
+  .steps li > :global(.tnum) {
+    order: 2;
+  }
 }

@@ -1,0 +1,29 @@
+.bars {
+  display: flex;
+  justify-content: space-between;
+  height: 24px;
+}
+
+/* Only transform moves, so it keeps going while the browser is busy opening the sound. */
+.bars i {
+  width: 4px;
+  border-radius: 2px;
+  background: var(--pedal);
+  transform: scaleY(0.3);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.bars [data-lit] {
+  background: var(--ink);
+}
+
+@keyframes pulse {
+  0%,
+  50%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  22% {
+    transform: none;
+  }
+}

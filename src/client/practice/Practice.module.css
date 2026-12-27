@@ -126,17 +126,6 @@
 
 .meter {
   flex: 0 1 240px;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--slot);
-}
-
-.meter span {
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  transform-origin: left;
 }
 
 .file:focus-within {

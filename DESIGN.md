@@ -61,7 +61,10 @@ and key beside it. Preparing a song shows its real steps and progress on the scr
 marketing text.
 
 ## Motion
-- The road moves because the music does. Nothing else moves on its own.
+- The road moves because the music does. Nothing else moves on its own, with one exception: the pulse bars.
+- **Pulse bars** (`shared/PulseBars.tsx`) are for every long wait: a row of level bars, the finished ones lit, with a pulse running
+  along them so a slow step never looks stuck. The step's name and the real percentage stand beside them. With reduced motion
+  they are a still meter. Short waits stay as plain words.
 - Pressing: `transform: scale(.96)`, 140ms, `cubic-bezier(.23,1,.32,1)`. A panel opening: opacity and transform, 200ms.
 - Nothing animates on a key press. With reduced motion, the road jumps one beat at a time instead of gliding.
 

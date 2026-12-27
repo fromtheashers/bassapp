@@ -5,6 +5,7 @@ import { youtubeId } from "@/lib/youtube";
 import type { Song, SongSummary } from "@/lib/types";
 import { api, listSongs, updateSong } from "../shared/api";
 import { useWakeLock } from "../shared/useWakeLock";
+import { PulseBars } from "../shared/PulseBars";
 import { Choice, HelperNote, Problem } from "../shared/ui";
 import { needsFiveStrings, runImport, STEPS, titleFromFile, type Audio, type Details, type Progress, type Step } from "./flow";
 import { videoFacts } from "./videoFacts";
@@ -279,11 +280,7 @@ function Working({ progress, title, onCancel }: { progress: Progress; title: str
           <li key={step} data-state={i < at ? "done" : i === at ? "now" : "next"} aria-current={i === at ? "step" : undefined}>
             <span>{NAMES[step]}</span>
             <span className="tnum">{i < at ? "Done" : i > at ? "Next" : progress.percent === null ? "Working" : `${Math.round(progress.percent)}%`}</span>
-            {i === at && (
-              <span className={styles.bar} aria-hidden="true">
-                <span style={{ transform: `scaleX(${(progress.percent ?? 0) / 100})` }} />
-              </span>
-            )}
+            {i === at && <PulseBars percent={progress.percent} className={styles.bar} />}
           </li>
         ))}
       </ol>

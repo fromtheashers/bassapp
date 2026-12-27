@@ -8,6 +8,7 @@ import { draftFrom } from "../import/analyse";
 import { ApiError, getSong, updateSong } from "../shared/api";
 import { ChartView } from "../shared/ChartView";
 import { useWakeLock } from "../shared/useWakeLock";
+import { PulseBars } from "../shared/PulseBars";
 import { Choice, HelperNote, Problem } from "../shared/ui";
 import { ChartKeys } from "./ChartKeys";
 import { inputOf, redrafted, withChart, withStrings } from "./draft";
@@ -235,7 +236,7 @@ function Editor({ song }: { song: Song }) {
 
 /** Runs the whole analysis again. The result can be undone, and isn't saved until you save. */
 function DraftAgain({ draft, onDraft }: { draft: SongInput; onDraft: (d: SongInput) => void }) {
-  const [state, setState] = useState<{ working?: string; error?: string; gone?: boolean; undo?: SongInput; asking?: boolean }>({});
+  const [state, setState] = useState<{ working?: { label: string; percent: number | null }; error?: string; gone?: boolean; undo?: SongInput; asking?: boolean }>({});
   const run = useRef<AbortController | null>(null);
   const latest = useRef(draft);
   useEffect(() => {
@@ -247,7 +248,7 @@ function DraftAgain({ draft, onDraft }: { draft: SongInput; onDraft: (d: SongInp
   const go = async (file?: File) => {
     const stop = new AbortController();
     run.current = stop;
-    const say = (label: string, percent?: number | null) => !stop.signal.aborted && setState({ working: percent == null ? label : `${label}, ${Math.round(percent)}%` });
+    const say = (label: string, percent?: number | null) => !stop.signal.aborted && setState({ working: { label, percent: percent ?? null } });
     say("Reaching your home computer");
     const LABELS = { waiting: "Waiting for your home computer", fetching: "Getting the audio", separating: "Separating the bass", listening: "Finding the bass notes" };
     const opts = { signal: stop.signal, onProgress: (p: { stage: keyof typeof LABELS; percent: number }) => say(LABELS[p.stage], p.stage === "waiting" ? null : p.percent) };
@@ -273,7 +274,11 @@ function DraftAgain({ draft, onDraft }: { draft: SongInput; onDraft: (d: SongInp
       <h2 id="again">Draft again</h2>
       {state.working ? (
         <>
-          <p role="status">{state.working}</p>
+          <div className={styles.wait}>
+            <p role="status">{state.working.label}</p>
+            <PulseBars percent={state.working.percent} className={styles.bars} />
+            {state.working.percent !== null && <span className="tnum">{Math.round(state.working.percent)}%</span>}
+          </div>
           <button
             type="button"
             className="btn"

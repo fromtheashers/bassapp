@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Song } from "@/lib/types";
+import { PulseBars } from "../shared/PulseBars";
 import { HelperNote, Problem } from "../shared/ui";
 import type { useAudio } from "./useAudio";
 import styles from "./Practice.module.css";
@@ -33,14 +34,8 @@ export function AudioStrip({ song, audio, hasBars, blocked }: Props) {
       {phase.kind === "preparing" && (
         <div className={styles.line}>
           <p role="status">{phase.label}</p>
-          {phase.percent !== null && (
-            <>
-              <span className={styles.meter} aria-hidden="true">
-                <span style={{ transform: `scaleX(${phase.percent / 100})` }} />
-              </span>
-              <span>{Math.round(phase.percent)}%</span>
-            </>
-          )}
+          <PulseBars percent={phase.percent} className={styles.meter} />
+          {phase.percent !== null && <span>{Math.round(phase.percent)}%</span>}
         </div>
       )}
       {phase.kind === "failed" && (
