@@ -30,6 +30,8 @@ interface Props {
   looped: number | null;
   /** Id of the fill being played as an example. */
   hearing: string | null;
+  /** The sound is still loading, so there is nothing to hear yet. */
+  waiting: boolean;
   onSeek: (time: number) => void;
   onLoop: (section: number) => void;
   onHear: (fill: Fill) => void;
@@ -37,7 +39,7 @@ interface Props {
 }
 
 /** The whole song's chords and fills, over the road. Playing carries on behind it. */
-export const ChartPanel = memo(function ChartPanel({ song, model, now, level: chosen, looped, hearing, onSeek, onLoop, onHear, onClose }: Props) {
+export const ChartPanel = memo(function ChartPanel({ song, model, now, level: chosen, looped, hearing, waiting, onSeek, onLoop, onHear, onClose }: Props) {
   const [level, setLevel] = useState(chosen);
   const bar = useNow(now, (n) => n.bar);
   const panel = useRef<HTMLElement>(null);
@@ -89,6 +91,7 @@ export const ChartPanel = memo(function ChartPanel({ song, model, now, level: ch
             <section>
               <h3>Suggested fills</h3>
               <Choice<FillLevel> label="How hard" value={level} options={FILLS.slice(1) as [FillLevel, string][]} onChange={setLevel} />
+              {waiting && fills.length > 0 && <p className="muted">You can hear these when the sound has loaded.</p>}
               {fills.length ? (
                 <ol className={styles.fills}>
                   {fills.map((f) => (
@@ -99,7 +102,7 @@ export const ChartPanel = memo(function ChartPanel({ song, model, now, level: ch
                           End of {model.bars[f.bar]?.sectionLabel}, bar {(model.bars[f.bar]?.barInSection ?? 0) + 1}
                         </span>
                       </div>
-                      <button type="button" className="btn btn-small" aria-pressed={hearing === f.id} aria-label={hearing === f.id ? "Stop" : `Hear it: ${f.name}`} onClick={() => onHear(f)}>
+                      <button type="button" className="btn btn-small" disabled={waiting} aria-pressed={hearing === f.id} aria-label={hearing === f.id ? "Stop" : `Hear it: ${f.name}`} onClick={() => onHear(f)}>
                         {hearing === f.id ? "Stop" : "Hear it"}
                       </button>
                       <p>{f.why}</p>

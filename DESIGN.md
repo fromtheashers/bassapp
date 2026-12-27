@@ -49,6 +49,7 @@ phone). No blur, glow, gradient, glass or soft shadow anywhere.
   fill" beside the chord where a fill is suggested. Notes stand on their own fret; an open string is a line across the road.
 - **Corners of the road:** current note, its string and fret, and the next one (left); section, bar and four chords (right).
 - **Neck:** strings and frets to 12 (7 on a phone), moving up when a note is higher. White disc for now, outlined disc for next.
+- **Play waits for the sound:** while a song loads, the Play pedal says "Loading" with a percentage and does nothing. If loading fails, the song can be played silently.
 - **Pedals:** Bass (With bass, No bass, Bass only), Speed, Loop, Fills, Play. On a phone: Bass and Play, then Speed, Loop, Fills.
 - **Chord chart:** the full chart opens over the road and is one press away, because the road only shows two bars.
 - **Keys:** Space plays, 1 changes the bass, 2 slower, 3 faster, 4 loop, 5 fills, left and right arrows move a bar. A foot

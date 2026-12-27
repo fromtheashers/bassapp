@@ -34,8 +34,10 @@ export function Practice({ song: stored }: { song: Song }) {
   const song = useMemo(() => ({ ...stored, bassNotes: fixes.notes }), [stored, fixes.notes]);
   const [player] = useState(() => new Player({ duration: buildModel(stored, NO_FILLS).end, speed, mix }));
   const [now] = useState(() => new NowStore());
-  const { playing, duration, blocked } = useSyncExternalStore(player.subscribe, player.getState);
+  const { playing, duration, blocked, hasSound } = useSyncExternalStore(player.subscribe, player.getState);
   const audio = useAudio(stored, player);
+  /** The sound is on its way. Playing now would be silent, so play waits for it. Once the sound has failed, silent practice is allowed. */
+  const waiting = audio.phase.kind === "preparing" && !hasSound && !playing;
 
   const [loopSection, setLoopSection] = useState<number | null>(null);
   const [chartOpen, setChartOpen] = useState(false);
@@ -51,7 +53,7 @@ export function Practice({ song: stored }: { song: Song }) {
   const pickedNote = picked === null ? null : (model.notes.find((n) => n.id === picked) ?? null);
 
   // ---- The player follows the screen ----
-  useWakeLock(playing);
+  useWakeLock(playing || waiting);
   useEffect(() => () => player.dispose(), [player]);
   useEffect(() => player.setFills(onRoad), [player, onRoad]);
   useEffect(() => player.setMix(example ? "full" : mix), [player, example, mix]);
@@ -89,6 +91,7 @@ export function Practice({ song: stored }: { song: Song }) {
 
   const togglePlay = () => {
     if (playing) return player.pause();
+    if (waiting) return;
     setFixing(false);
     setPicked(null);
     void player.play();
@@ -291,6 +294,7 @@ export function Practice({ song: stored }: { song: Song }) {
               level={level === "off" ? "easy" : (level satisfies FillLevel)}
               looped={loopSection}
               hearing={example?.fill.id ?? null}
+              waiting={waiting}
               onSeek={seekTo}
               onLoop={loopFromChart}
               onHear={hear}
@@ -311,6 +315,7 @@ export function Practice({ song: stored }: { song: Song }) {
             fills={level}
             fillCount={suggested.length}
             playing={playing}
+            loading={waiting && audio.phase.kind === "preparing" ? { percent: audio.phase.percent } : null}
             end={duration}
             onMix={(m) => change({ mix: m })}
             onSpeed={(by) => setSpeed(speed + by * SPEED_STEP)}
@@ -320,6 +325,9 @@ export function Practice({ song: stored }: { song: Song }) {
           />
         )}
       </div>
+      <p className="visually-hidden" role="status">
+        {audio.phase.kind === "ready" ? "The sound is ready to play." : ""}
+      </p>
       <p className="visually-hidden" aria-live="polite">
         {!playing && pickedNote ? `${model.nameOf(pickedNote.midi)}, ${placeWords(model, pickedNote)}.${pickedNote.unsure ? " The app isn't sure of this one." : ""}${bar ? ` ${bar.sectionLabel}, bar ${bar.barInSection + 1}.` : ""}` : ""}
       </p>
