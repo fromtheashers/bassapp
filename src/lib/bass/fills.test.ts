@@ -122,6 +122,28 @@ describe("suggestFills", () => {
     }
   }, 30_000);
 
+  it("lies under one hand position, mostly on the E and A strings", () => {
+    let fills = 0;
+    let notes = 0;
+    let low = 0;
+    for (let n = 0; n < 240; n++) {
+      const song = randomSong(n);
+      for (const level of LEVELS) {
+        for (const f of suggestFills(song, level)) {
+          fills++;
+          const frets = f.notes.map((x) => x.fret).filter(Boolean);
+          expect(Math.max(0, ...frets) - Math.min(99, ...frets)).toBeLessThanOrEqual(3);
+          // An open string only next to the shapes it belongs to.
+          if (frets.length < f.notes.length) expect(Math.max(0, ...frets)).toBeLessThanOrEqual(5);
+          notes += f.notes.length;
+          low += f.notes.filter((x) => x.string === song.strings - 4 || x.string === song.strings - 3).length;
+        }
+      }
+    }
+    expect(fills).toBeGreaterThan(1000);
+    expect(low / notes).toBeGreaterThan(0.75);
+  }, 30_000);
+
   const CHART = "[Verse]\n| C | Am | F | G |\n[Chorus]\n| C | G | Am | F |\n[Verse]\n| C | Am | F | G |\n[Chorus]\n| C | G | Am | F |\n[Bridge]\n| C | G |\n[Chorus]\n| C | F |";
 
   it("gives the same fills for the same song and level", () => {

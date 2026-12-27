@@ -1,11 +1,12 @@
 // Short suggested fills for the end of a section, leading into the first chord of the next.
 // Every fill is built from a shape ("walk up", "circle around") that proposes a few lines of
-// notes; lines that break a rule are dropped and the smoothest of the rest is kept.
+// notes; lines that break a rule are dropped, and the rest are judged on how smooth they sound
+// and how well they lie under one hand position, mostly on the E and A strings.
 
 import { chordTones, formatChord, mod12, noteName, parseChord, parseKey, prefersFlats, qualityFamily, relativeMajor, type Chord, type Key } from "../music/chords";
 import type { BassNote, Song } from "../types";
 import { barTimeline, type SongBar } from "./bars";
-import { openStrings, placeNotes, type PlacedNote } from "./positions";
+import { inOneShape, openStrings, placeNotes, type Place, type PlacedNote } from "./positions";
 
 export type FillLevel = "easy" | "medium" | "advanced";
 
@@ -25,6 +26,9 @@ export interface Fill {
 const TOP: Record<FillLevel, number> = { easy: 50, medium: 52, advanced: 55 };
 /** Sixteenths shorter than this (seconds) are too fast to be useful, so eighths are used. */
 const FASTEST = 0.08;
+
+/** Cost of a line that makes the hand move: only used when nothing else follows the rules. */
+const OUT_OF_SHAPE = 50;
 
 /** Everything a shape needs to know about one place in the song. Notes are MIDI numbers. */
 interface Spot {
@@ -79,14 +83,16 @@ export function suggestFills(song: Song, level: FillLevel): Fill[] {
 
     const random = seeded(`${song.id}|${bar.index}|${level}`);
     const rhythms = rhythmsFor(level, beats, perBar, (bar.end - from) / beats);
-    let best: { shape: Shape; notes: number[]; rhythm: number[]; cost: number } | null = null;
+    let best: { shape: Shape; notes: number[]; rhythm: number[]; places: Place[] | null; cost: number } | null = null;
+    const landing = around.landing && Math.round(around.landing.midi) === spot.target ? around.landing : spot.target;
     for (const shape of SHAPES[level]) {
       const taste = 3 * random() + (shape.name === last ? 3 : 0) + 0.8 * (used.get(shape.name) ?? 0);
       for (const rhythm of rhythms) {
         for (const notes of shape.lines(spot, rhythm.length)) {
           if (!follows(notes, spot)) continue;
-          const cost = roughness(notes, rhythm, spot) + taste + 0.5 * random();
-          if (!best || cost < best.cost) best = { shape, notes, rhythm, cost };
+          const hand = inOneShape(notes, song.strings, around.before, landing);
+          const cost = roughness(notes, rhythm, spot) + taste + 0.5 * random() + (hand ? hand.cost : OUT_OF_SHAPE);
+          if (!best || cost < best.cost) best = { shape, notes, rhythm, places: hand && hand.places, cost };
         }
       }
     }
@@ -100,7 +106,7 @@ export function suggestFills(song: Song, level: FillLevel): Fill[] {
       id, level, bar: bar.index, start: from, end: bar.end,
       name: `${best.shape.name} ${to}`,
       why: best.shape.why(spot, best.notes),
-      notes: place(id, best.notes, best.rhythm, bar, perBar - beats, spot.target, around, song.strings),
+      notes: place(id, best.notes, best.rhythm, best.places, bar, perBar - beats, spot.target, around, song.strings),
     });
   }
   return fills;
@@ -463,8 +469,8 @@ function seeded(text: string): () => number {
 
 // ---- Onto the neck ----
 
-/** Times the notes and fingers them so they flow from the song's line and into the next chord. */
-function place(id: string, midis: number[], rhythm: number[], bar: SongBar, firstBeat: number, target: number, around: Around, strings: 4 | 5): PlacedNote[] {
+/** Times the notes and puts them on the neck. Without a shape of their own, they flow from the song's line into the next chord. */
+function place(id: string, midis: number[], rhythm: number[], places: Place[] | null, bar: SongBar, firstBeat: number, target: number, around: Around, strings: 4 | 5): PlacedNote[] {
   const timeAt = (beat: number) => {
     const whole = Math.floor(beat);
     if (whole >= bar.beats.length) return bar.end;
@@ -477,6 +483,7 @@ function place(id: string, midis: number[], rhythm: number[], bar: SongBar, firs
     beat += rhythm[k];
     return { id: `${id}-${k}`, start, end: timeAt(beat), midi, confidence: 1 };
   });
+  if (places) return notes.map((n, k) => ({ ...n, ...places[k], playable: true }));
   const landing: BassNote = around.landing?.midi === target
     ? { ...around.landing, start: bar.end }
     : { id: "landing", start: bar.end, end: bar.end + 1, midi: target, confidence: 1 };

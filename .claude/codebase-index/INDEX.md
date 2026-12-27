@@ -26,7 +26,7 @@ Read this before exploring. Open a file only when the task needs its contents.
   - `shared/api.ts`: `getSong` waits for a save in progress, so a page never opens on old notes.
 - `src/lib/types.ts`: `Song`, `BassNote`, `SongSource`, the shared shapes. `brand.ts`: the app's name.
 - `src/lib/music/`, `src/lib/analysis/`, `src/lib/audio/`: copied from guitar-app (chords and charts, beats and chord model, pitch shift).
-- `src/lib/bass/`: `positions.ts` (string and fret for a whole line), `bars.ts` (bars and beats in seconds), `fills.ts` (suggested fills). Import from `index.ts`.
+- `src/lib/bass/`: `positions.ts` (string and fret for a whole line: stay in one four-fret shape, E and A strings first; worked out when a song opens, never saved; `inOneShape` fingers a short run with the hand still), `bars.ts` (bars and beats in seconds), `fills.ts` (suggested fills, judged on sound and on fitting one shape). Import from `index.ts`.
 - `src/lib/audio-source/`: `prepareSong`, `uploadSong`, `helperStatus`: the browser side of the helper.
 - `src/lib/player/`: `player.ts` (play, seek, speed, loop, fills, silent clock without sound, `blocked` when the browser holds sound back, iPhone silent-switch setting), `engine.ts` (Web Audio: untouched recording at 100%, stretch node below), `timeline.ts` (position maths), `pluck.ts` (bass sound for fills).
 - `migrations/0001_init.sql`: songs, helper status, sign-in attempts.

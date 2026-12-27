@@ -39,13 +39,13 @@ describe("positions", () => {
     }
   });
 
-  it("plays a root and fifth in one hand position", () => {
-    expect(frets([31, 31, 38, 31, 36, 36, 43, 36])).toBe("E3 E3 D0 E3 A3 A3 G0 A3");
+  it("plays a root and fifth in one shape, not on the open strings", () => {
+    expect(frets([31, 31, 38, 31, 36, 36, 43, 36])).toBe("E3 E3 A5 E3 A3 A3 D5 A3");
     expect(frets([32, 32, 39, 44, 37, 37, 44, 49])).toBe("E4 E4 A6 D6 A4 A4 D6 G6");
   });
 
   it("plays octaves in the two-strings-up, two-frets-up shape", () => {
-    expect(frets(DISCO)).toBe("A0 G2 A0 G2 A0 G2 A0 G2 A5 G7 A5 G7 A5 G7 A5 G7 E3 D5 E3 D5 E3 D5 E3 D5 A3 G5 A3 G5 A3 G5 A2 G4");
+    expect(frets(DISCO)).toBe("E5 D7 E5 D7 E5 D7 E5 D7 A5 G7 A5 G7 A5 G7 A5 G7 E3 D5 E3 D5 E3 D5 E3 D5 A3 G5 A3 G5 A3 G5 A2 G4");
   });
 
   it.each([["rock", ROCK, 0.25], ["walking", WALK, 0.5], ["disco", DISCO, 0.25]] as const)("makes no needless jump in the %s line", (_, midis, step) => {
@@ -55,31 +55,56 @@ describe("positions", () => {
       if (Math.abs(n.fret - from) <= 5) return;
       expect(positionsFor(n.midi, 4).some((p) => Math.abs(p.fret - from) <= 5)).toBe(false);
     });
-    expect(Math.max(...placed.map((n) => n.fret))).toBeLessThanOrEqual(7);
+    expect(Math.max(...placed.map((n) => n.fret))).toBeLessThanOrEqual(10);
+  });
+
+  it("keeps a phrase inside one four-fret shape", () => {
+    // A walk through A minor, a major scale from G, and a high tune that used to live on the D and G strings.
+    expect(frets([33, 36, 38, 40, 43, 40, 38, 36])).toBe("E5 E8 A5 A7 D5 A7 A5 E8");
+    expect(frets([31, 33, 35, 36, 38, 40, 42, 43])).toBe("E3 A0 A2 A3 A5 D2 D4 D5");
+    const high = placeNotes(line([34, 41, 43, 40, 46, 48, 46, 39, 41, 43, 34]), 5).map((n) => n.fret);
+    expect([Math.min(...high), Math.max(...high)]).toEqual([5, 8]);
+  });
+
+  it("uses the E and A strings wherever they reach", () => {
+    for (const strings of [4, 5] as const) {
+      const [e, a] = [strings - 4, strings - 3];
+      const placed = placeNotes(line([29, 31, 33, 35, 36, 38, 36, 35, 33, 31, 38, 36, 29]), strings);
+      for (const n of placed) expect([e, a]).toContain(n.string);
+    }
+  });
+
+  it("uses the low B only for notes below the E string", () => {
+    const placed = placeNotes(line([23, 26, 28, 29, 31, 29, 28, 26, 23, 29, 29, 27]), 5);
+    for (const n of placed) expect(n.string === 0).toBe(n.midi < 28);
+  });
+
+  it("moves the hand in the gap between two phrases", () => {
+    // The C fits both the high phrase before it and the low one after it.
+    const c = (gapBefore: number, gapAfter: number) => {
+      const notes = line([46, 48, 51, 36, 29, 31, 29]).map((n, i) => {
+        const late = (i > 2 ? gapBefore : 0) + (i > 3 ? gapAfter : 0);
+        return { ...n, start: n.start + late, end: n.end + late };
+      });
+      const n = placeNotes(notes, 4)[3];
+      return "EADG"[n.string] + n.fret;
+    };
+    expect(c(1, 0)).toBe("A3");
+    expect(c(0, 1)).toBe("E8");
   });
 
   it("keeps the user's position and moves the notes around it", () => {
     const notes = line([38, 40, 41, 43]);
-    expect(frets([38, 40, 41, 43])).toBe("D0 D2 D3 G0");
+    expect(frets([38, 40, 41, 43])).toBe("A5 A7 A8 D5");
     notes[1] = { ...notes[1], string: 0, fret: 12, edited: true };
     const placed = placeNotes(notes, 4);
     expect(placed[1]).toMatchObject({ string: 0, fret: 12, edited: true, playable: true });
-    expect(placed.map((n) => n.fret)).toEqual([10, 12, 8, 5]);
+    expect(placed.map((n) => n.fret)).toEqual([10, 12, 8, 10]);
   });
 
   it("replaces a position this bass doesn't have", () => {
     const [n] = placeNotes([{ ...line([43])[0], string: 4, fret: 0 }], 4);
-    expect([n.string, n.fret]).toEqual([3, 0]);
-  });
-
-  it("moves the hand when there is time, not in a hurry", () => {
-    const high = { string: 3, fret: 9 };
-    const after = (gap: number) => {
-      const [a, b] = line([52, 45]);
-      return placeNotes([{ ...a, ...high }, { ...b, start: b.start + gap, end: b.end + gap }], 4)[1].fret;
-    };
-    expect(after(0)).toBe(7);
-    expect(after(8)).toBe(2);
+    expect([n.string, n.fret]).toEqual([2, 5]);
   });
 
   it("returns notes in the order given, even when it isn't time order", () => {

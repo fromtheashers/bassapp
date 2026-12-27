@@ -1,6 +1,10 @@
 // Chooses a string and fret for every note of a bass line. The whole line is solved
 // together: each note can be played in a few places, each with a few hand positions,
 // and the cheapest path through them wins (dynamic programming over the line).
+//
+// The taste behind the costs: the hand stays in one shape (four frets, one finger each) for
+// as long as it can and moves in the gaps, and the line sits on the E and A strings. The
+// other strings are for the notes of a shape that E and A don't reach.
 
 import type { BassNote } from "../types";
 
@@ -38,21 +42,29 @@ interface State {
   cost: number;
 }
 
-function statesAt(string: number, fret: number): State[] {
+/** Cost of a note on each string, lowest string first. */
+const STRING: Record<4 | 5, number[]> = { 4: [0, 0, 0.6, 1.2], 5: [0.8, 0, 0, 0.6, 1.2] };
+/** Added for an open D or G: the same note is inside a shape on the string below. */
+const OPEN_HIGH = 0.7;
+/** Added on the low B from fret 5 up, where the E string has the same note. */
+const LOW_B_HIGH = 2;
+
+function statesAt(string: number, fret: number, strings: 4 | 5): State[] {
   const out: State[] = [];
-  // An open string can be played with the hand anywhere, but it suits the low frets.
+  const base = STRING[strings][string] + (fret === 0 && string >= strings - 2 ? OPEN_HIGH : 0) + (strings === 5 && string === 0 && fret >= 5 ? LOW_B_HIGH : 0);
+  // An open string can be played with the hand anywhere, but it only belongs to the shapes at the bottom of the neck.
   const lo = fret === 0 ? 1 : Math.min(TOP_HAND, Math.max(1, fret - SPAN));
   const hi = fret === 0 ? TOP_HAND : Math.min(TOP_HAND, fret);
   for (let hand = lo; hand <= hi; hand++) {
-    const place = fret === 0 ? 0.1 + 0.3 * Math.max(0, hand - 3) : 0.03 * fret + 0.3 * Math.max(0, fret - 7);
-    out.push({ string, fret, hand, cost: place + 0.04 * hand });
+    const place = fret === 0 ? (hand < 3 ? 0 : 0.6 + 0.3 * (hand - 3)) : 0.02 * fret + 0.2 * Math.max(0, fret - 8);
+    out.push({ string, fret, hand, cost: base + place + 0.02 * hand });
   }
   return out;
 }
 
-/** Cost of moving the hand by n frets with no time to spare. */
-const SHIFT = Array.from({ length: TOP_HAND }, (_, n) => (n === 0 ? 0 : 0.5 + 0.35 * n + 0.5 * Math.max(0, n - 4)));
-const CROSS = [0, 0.1, 0.2, 0.6, 1];
+/** Cost of moving the hand by n frets with no time to spare. One fret is only a stretch; more leaves the shape. */
+const SHIFT = Array.from({ length: TOP_HAND }, (_, n) => (n < 2 ? n * 1.4 : 2.5 + 0.4 * n + 0.5 * Math.max(0, n - 4)));
+const CROSS = [0, 0.05, 0.15, 0.6, 1];
 
 function moveCost(a: State, b: State, hurry: number, samePitch: boolean): number {
   let cost = SHIFT[Math.abs(a.hand - b.hand)] * hurry + CROSS[Math.abs(a.string - b.string)];
@@ -61,10 +73,51 @@ function moveCost(a: State, b: State, hurry: number, samePitch: boolean): number
   return cost;
 }
 
-/** 1 when the next note follows at once, falling towards 0.1 the longer the hand has to travel. */
+export interface Place {
+  string: number;
+  fret: number;
+}
+
+/** For each bass, the best place for a pitch with the hand still: SHAPES[strings][hand][midi]. */
+const SHAPES = { 4: shapesOf(4), 5: shapesOf(5) };
+
+function shapesOf(strings: 4 | 5): Map<number, Place & { cost: number }>[] {
+  const hands: Map<number, Place & { cost: number }>[] = [];
+  for (let hand = 1; hand <= TOP_HAND; hand++) {
+    const reach = (hands[hand] = new Map());
+    openStrings(strings).forEach((open, string) => {
+      // The open strings belong to the shapes at the bottom of the neck.
+      const frets = [...(hand < 3 ? [0] : []), hand, hand + 1, hand + 2, hand + SPAN];
+      for (const fret of frets) {
+        const { cost } = statesAt(string, fret, strings).find((s) => s.hand === hand)!;
+        if (cost < (reach.get(open + fret)?.cost ?? Infinity)) reach.set(open + fret, { string, fret, cost });
+      }
+    });
+  }
+  return hands;
+}
+
+/**
+ * Plays a short run without moving the hand. `before` and `after` are where the run comes
+ * from and goes to: a place already chosen, or just a pitch. Null when no shape has every note.
+ */
+export function inOneShape(midis: number[], strings: 4 | 5, before: Place | number | null, after: Place | number | null): { places: Place[]; cost: number } | null {
+  let best: { places: Place[]; cost: number } | null = null;
+  SHAPES[strings].forEach((reach, hand) => {
+    const places = midis.map((m) => reach.get(m));
+    if (!places.every((p) => p !== undefined)) return;
+    const holds = (n: Place | number | null) =>
+      n === null || (typeof n === "number" ? reach.has(n) : n.fret === 0 ? hand < 3 : n.fret >= hand && n.fret <= hand + SPAN);
+    const cost = places.reduce((sum, p) => sum + p.cost, 0) + (holds(before) ? 0 : 1.5) + (holds(after) ? 0 : 3);
+    if (!best || cost < best.cost) best = { places: places.map(({ string, fret }) => ({ string, fret })), cost };
+  });
+  return best;
+}
+
+/** 1 when the next note follows at once, falling towards 0.4 the longer the hand has to travel. */
 function hurryBetween(a: BassNote, b: BassNote): number {
   const free = Math.max(0, b.start - a.end) + 0.25 * Math.max(0, Math.min(a.end, b.start) - a.start);
-  return Math.max(0.1, 1 / (1 + 3 * free));
+  return Math.max(0.4, 1 / (1 + 3 * free));
 }
 
 /**
@@ -79,14 +132,14 @@ export function placeNotes(notes: BassNote[], strings: 4 | 5): PlacedNote[] {
 
   const byPitch = new Map<number, State[]>();
   const statesFor = (n: BassNote): State[] => {
-    if (hasOwnPosition(n, strings)) return statesAt(n.string, n.fret);
+    if (hasOwnPosition(n, strings)) return statesAt(n.string, n.fret, strings);
     let pitch = Math.round(n.midi);
     if (!Number.isFinite(pitch)) pitch = lowest;
     while (pitch < lowest) pitch += 12;
     while (pitch > highest) pitch -= 12;
     let states = byPitch.get(pitch);
     if (!states) {
-      states = positionsFor(pitch, strings).flatMap((p) => statesAt(p.string, p.fret));
+      states = positionsFor(pitch, strings).flatMap((p) => statesAt(p.string, p.fret, strings));
       byPitch.set(pitch, states);
     }
     return states;
