@@ -6,7 +6,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 
 ## Overview
 - Purpose: learn songs on bass guitar from a YouTube link: notes on a fretboard, chords, fills, bass removed or isolated.
-- State: all parts built and reviewed. Real YouTube songs work on the user's PC.
+- State: all parts built and reviewed. Real YouTube songs work on the user's PC and phone.
 - Plan and status: `.orchestrator/runs/20261226-0449-bass-practice-app/plan.md` and `status.md`. Read `status.md` first.
 - Stack: Cloudflare Workers (workers.dev, free plan) with Hono, D1 database, Vite + React 19, TypeScript, CSS modules, vitest. Home helper: Node + Python 3.13 (Demucs 4.1, librosa 1.1), yt-dlp, cloudflared quick tunnel. No Next.js.
 - The repo is public: never commit songs, stems or keys.

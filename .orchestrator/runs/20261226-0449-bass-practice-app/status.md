@@ -29,3 +29,4 @@ Wave 2 reviewed and accepted 2026-12-26. Next: WS-4 (practice screen), then inte
 Wave 3 accepted 2026-12-26. Next: whole-app check (phase 5), improvement pass, `final.md`.
 Delivered 2026-12-26: three improvements kept, `final.md` written. The user deploys and tries real songs next.
 Deployed 2026-12-26 through Cloudflare builds from `main`; pages, passcode lock and database checked on the live site.
+Phone sound fixed and confirmed by the user on a real phone, 2026-12-27.
