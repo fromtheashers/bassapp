@@ -68,6 +68,7 @@ marketing text.
 - **Connected steps** (Add song): numbered steps on one line. When a step is done it gets a tick and the line fills to the next step
   (220ms), which lights up only as the line arrives. Rows keep their height, so nothing jumps. White and grey only.
 - Pressing: `transform: scale(.96)`, 140ms, `cubic-bezier(.23,1,.32,1)`. A panel opening: opacity and transform, 200ms.
+- **Speed**: a tap on − or + pushes the number down or up (180ms). Up is faster. The number keys change it at once.
 - Nothing animates on a key press. With reduced motion, the road jumps one beat at a time instead of gliding.
 
 ## Checks

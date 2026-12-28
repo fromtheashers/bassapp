@@ -385,8 +385,33 @@
 }
 
 .dial output {
+  overflow: clip;
   font-size: 28px;
   font-weight: 700;
+}
+
+/* Up is faster, down is slower: the new number pushes the old one, which hangs one line away, out of sight. */
+.dial output span {
+  position: relative;
+  display: block;
+}
+
+.dial output [data-from] {
+  animation: push 180ms var(--ease-out);
+}
+
+.dial output [data-from]::before {
+  content: attr(data-from);
+  content: attr(data-from) / "";
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--by) * -100%));
+}
+
+@keyframes push {
+  from {
+    transform: translateY(calc(var(--by) * 100%));
+  }
 }
 
 [data-lit] :focus-visible {

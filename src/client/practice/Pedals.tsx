@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import type { Mix } from "@/lib/player";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { SPEED_STEP, type Mix } from "@/lib/player";
 import type { NowStore } from "./now";
 import { PlayTime } from "./Readouts";
 import { FILLS, MIXES, type FillChoice } from "./settings";
@@ -34,6 +34,35 @@ function Pedal({ name, lit, className, children }: { name: string; lit: boolean;
   );
 }
 
+const percent = (speed: number) => `${Math.round(speed * 100)}%`;
+
+/** A tap pushes the number up or down. A key press, and any other change, just shows the new one. */
+function Speed({ speed, onSpeed }: Pick<Props, "speed" | "onSpeed">) {
+  const [tap, setTap] = useState<{ from: number; by: 1 | -1 } | null>(null);
+  const step = (by: 1 | -1) => (e: MouseEvent) => {
+    setTap(e.detail > 0 ? { from: speed, by } : null); // detail is 0 when a key pressed the button
+    onSpeed(by);
+  };
+  const pushed = tap && Math.round((speed - tap.from) * 100) === Math.round(tap.by * SPEED_STEP * 100);
+  return (
+    <Pedal name="Speed" lit className={styles.speed}>
+      <div className={styles.dial}>
+        <button type="button" className={styles.foot} aria-label="Slower" aria-keyshortcuts="2" onClick={step(-1)}>
+          <Sign d="M5 12h14" />
+        </button>
+        <output aria-label="Speed">
+          <span key={speed} data-from={pushed ? percent(tap.from) : undefined} style={pushed ? ({ "--by": tap.by } as CSSProperties) : undefined} onAnimationEnd={() => setTap(null)}>
+            {percent(speed)}
+          </span>
+        </output>
+        <button type="button" className={styles.foot} aria-label="Faster" aria-keyshortcuts="3" onClick={step(1)}>
+          <Sign d="M5 12h14M12 5v14" />
+        </button>
+      </div>
+    </Pedal>
+  );
+}
+
 /** The five pedals under the screen. */
 export function Pedals({ now, mix, speed, loop, fills, fillCount, playing, loading, end, onMix, onSpeed, onLoop, onFills, onPlay }: Props) {
   const fillWord = FILLS.find(([f]) => f === fills)![1];
@@ -48,17 +77,7 @@ export function Pedals({ now, mix, speed, loop, fills, fillCount, playing, loadi
           ))}
         </div>
       </Pedal>
-      <Pedal name="Speed" lit className={styles.speed}>
-        <div className={styles.dial}>
-          <button type="button" className={styles.foot} aria-label="Slower" aria-keyshortcuts="2" onClick={() => onSpeed(-1)}>
-            <Sign d="M5 12h14" />
-          </button>
-          <output aria-label="Speed">{Math.round(speed * 100)}%</output>
-          <button type="button" className={styles.foot} aria-label="Faster" aria-keyshortcuts="3" onClick={() => onSpeed(1)}>
-            <Sign d="M5 12h14M12 5v14" />
-          </button>
-        </div>
-      </Pedal>
+      <Speed speed={speed} onSpeed={onSpeed} />
       <Pedal name="Loop" lit={loop !== null} className={styles.loop}>
         <span className={styles.value}>{loop ?? "Off"}</span>
         <button type="button" className={styles.foot} aria-pressed={loop !== null} aria-label="Loop this section" aria-keyshortcuts="4" onClick={onLoop} />
