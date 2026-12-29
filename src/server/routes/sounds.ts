@@ -8,9 +8,9 @@ import { problem } from "../http";
 
 /** Storage must never cost anything. Cloudflare gives 10 GB, 1 million class A and 10 million
  * class B operations a month for free. The app stops at 9 GB, which leaves room for saves that
- * land together, and at half the operations: a billing month can touch two calendar months, and
- * the rest is for anything done outside the app. Raising these can lead to a bill. */
-export const LIMITS = { bytes: 9e9, classA: 500_000, classB: 5_000_000 };
+ * land together, and at 80% of the operations in any 31 days, which leaves the rest for anything
+ * done outside the app. Raising these can lead to a bill. */
+export const LIMITS = { bytes: 9e9, classA: 800_000, classB: 8_000_000 };
 /** Cloudflare's free plan refuses requests over 100 MB. */
 export const MAX_SOUND_BYTES = 95e6;
 
@@ -45,7 +45,7 @@ export async function dropSound(env: Env, source: SongSource, songId: string) {
 export const sounds = new Hono<AppEnv>();
 
 sounds.onError((e, c) => {
-  if (e instanceof Paused) return problem(c, "Saved sound is paused until the 1st of next month, so your storage stays free.", 507);
+  if (e instanceof Paused) return problem(c, "Saved sound is paused for now, so your storage stays free.", 507);
   throw e;
 });
 

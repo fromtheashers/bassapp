@@ -107,24 +107,27 @@ export interface StorageUse {
   classB: number;
 }
 
-const month = () => new Date().toISOString().slice(0, 7);
+/** Today, or a day before it, in UTC as Cloudflare bills. */
+const day = (ago = 0) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
 
-/** Counts operations about to be made. False, with nothing counted, when they would pass the limits. One statement, so requests at the same moment can't slip through. */
+/** Counts operations about to be made. False, with nothing counted, when they would take the last 31 days past the limits. One statement, so requests at the same moment can't slip through. */
 export async function countStorageUse(db: D1Database, add: StorageUse, limits: StorageUse): Promise<boolean> {
   const row = await db
     .prepare(
-      `insert into storage_use (month, class_a, class_b) values (?1, ?2, ?3)
-       on conflict (month) do update set class_a = class_a + ?2, class_b = class_b + ?3
-       where class_a + ?2 <= ?4 and class_b + ?3 <= ?5 returning month`,
+      `insert into storage_days (day, class_a, class_b) select ?1, ?2, ?3
+       where (select coalesce(sum(class_a), 0) from storage_days where day >= ?6) + ?2 <= ?4
+         and (select coalesce(sum(class_b), 0) from storage_days where day >= ?6) + ?3 <= ?5
+       on conflict (day) do update set class_a = class_a + ?2, class_b = class_b + ?3 returning day`,
     )
-    .bind(month(), add.classA, add.classB, limits.classA, limits.classB)
+    .bind(day(), add.classA, add.classB, limits.classA, limits.classB, day(31))
     .first();
   return row !== null;
 }
 
+/** What was counted over the last 31 days. */
 export async function getStorageUse(db: D1Database): Promise<StorageUse> {
-  const row = await db.prepare("select class_a, class_b from storage_use where month = ?").bind(month()).first<Row>();
-  return { classA: (row?.class_a as number) ?? 0, classB: (row?.class_b as number) ?? 0 };
+  const row = await db.prepare("select sum(class_a) as a, sum(class_b) as b from storage_days where day >= ?").bind(day(31)).first<Row>();
+  return { classA: (row?.a as number) ?? 0, classB: (row?.b as number) ?? 0 };
 }
 
 export interface HelperStatus {

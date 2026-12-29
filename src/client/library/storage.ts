@@ -11,7 +11,7 @@ const requestsUsed = ({ used, limits }: Sounds) => Math.max(used.classA / limits
 /** How much is used, in one line. */
 export function storageLine(s: Sounds): string {
   const requests = requestsUsed(s);
-  return `${s.used.bytes === null ? "" : `Saved sound: ${gigabytes(s.used.bytes)} GB of ${gigabytes(s.limits.bytes)} GB. `}Storage requests this month: ${requests < 0.01 ? "under 1%" : percent(requests)} used. The app stops at 100%, before storage costs anything.`;
+  return `${s.used.bytes === null ? "" : `Saved sound: ${gigabytes(s.used.bytes)} GB of ${gigabytes(s.limits.bytes)} GB. `}Storage requests in the last 31 days: ${requests < 0.01 ? "under 1%" : percent(requests)} used. The app stops at 100%, before storage costs anything.`;
 }
 
 /** A warning when the free storage is running low, or null. Everything here is well inside what Cloudflare gives for free. */
@@ -20,9 +20,9 @@ export function storageWarning(s: Sounds): string | null {
   const requests = requestsUsed(s);
   // The count is only unknown when listing was refused.
   if (used.bytes === null || requests >= 1)
-    return "Saved sound is paused until the 1st of next month, so your storage stays free. Songs still play with your home computer on.";
+    return "Saved sound is paused so your storage stays free. It starts again by itself as older days drop out of the 31-day count. Songs still play with your home computer on.";
   const space = used.bytes / limits.bytes;
   if (space >= WARN_AT) return `Your sound storage is ${percent(space)} full. Delete songs you no longer need. When it is full, new songs aren't saved, so it stays free.`;
-  if (requests >= WARN_AT) return `The app has used ${percent(requests)} of its storage requests for this month. At 100% saved sound pauses until the 1st, so it stays free.`;
+  if (requests >= WARN_AT) return `The app has used ${percent(requests)} of its storage requests for the last 31 days. At 100% saved sound pauses for a while, so it stays free.`;
   return null;
 }

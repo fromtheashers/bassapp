@@ -29,7 +29,7 @@ Read this before exploring. Open a file only when the task needs its contents.
 - `src/lib/bass/`: `positions.ts` (string and fret for a whole line: stay in one four-fret shape, E and A strings first; worked out when a song opens, never saved; `inOneShape` fingers a short run with the hand still), `bars.ts` (bars and beats in seconds), `fills.ts` (suggested fills, judged on sound and on fitting one shape). Import from `index.ts`.
 - `src/lib/audio-source/`: `prepareSong`, `uploadSong`, `helperStatus`: the browser side of the helper. `saved.ts`: loads and saves the sound in R2 as one file (4-byte bass length, bass, backing), with a save that carries on between pages.
 - `src/lib/player/`: `player.ts` (play, seek, speed, loop, fills, silent clock without sound, `blocked` when the browser holds sound back, iPhone silent-switch setting), `engine.ts` (Web Audio: untouched recording at 100%, stretch node below), `timeline.ts` (position maths), `pluck.ts` (bass sound for fills).
-- `migrations/`: `0001_init.sql` songs, helper status, sign-in attempts; `0002_storage_use.sql` storage operations per month.
+- `migrations/`: `0001_init.sql` songs, helper status, sign-in attempts; `0003_storage_days.sql` storage operations per day (replaces the monthly table in `0002`).
 - `helper/helper.mjs`: home server: passes, queue, 3-song memory, yt-dlp, video info, tunnel. `helper/bassworker/`: Python: decode, separate, tracks, notes. `setup.ps1` (Windows), `setup.sh` (Mac), never run on a real computer yet.
 - `public/models/`: chord model with its licence. `public/ort/`: copied in by `scripts/copy-ort.mjs`, not in git.
 
@@ -67,7 +67,7 @@ Source: `github.com/fromtheashers/guitar-app` at d914ef4. Its own map, `.claude/
 - Spotify rejects `localhost` as a redirect address; use `127.0.0.1`.
 - YouTube blocks cloud servers, so a real YouTube fetch can only be tested on the user's computer.
 - Audio is stored only in R2 (the user's choice on 2026-12-29, replacing "store nothing"). The helper still keeps its 3 most recent songs in memory only. `harmony.wav` and `drums.wav` aren't saved, so drafting a chart again needs the home computer. Songs over 95 MB (about 9 minutes) aren't saved: Cloudflare's free plan refuses requests over 100 MB.
-- Storage use: the app's own count is in the D1 table `storage_use`. The whole account's real use comes from Cloudflare's GraphQL API: `r2OperationsAdaptiveGroups` (`sum.requests` by `actionType`) and `r2StorageAdaptiveGroups` (`max.payloadSize`), at most 31 days back. Cloudflare emails the user at 5 GB, 500,000 A, 5 million B, and at any charge.
+- Storage use: the app's own count is in the D1 table `storage_days`, added up over the last 31 days, so it holds whatever day the bill starts (Cloudflare bills from the account's first purchase, not the calendar month). The whole account's real use comes from Cloudflare's GraphQL API: `r2OperationsAdaptiveGroups` (`sum.requests` by `actionType`) and `r2StorageAdaptiveGroups` (`max.payloadSize`), at most 31 days back. Cloudflare emails the user at 8 GB, 800,000 A, 8 million B, and at any charge.
 
 ## Design
 - `docs/design/choose.html`: seven silent working mocks of the practice screen on one page (7 combines 3 and 6); `1-` to `7-*.html` are the same mocks alone, `overview.png` shows the first six. Fonts embedded; reference only, not app code.

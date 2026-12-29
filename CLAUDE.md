@@ -8,9 +8,9 @@ Work on `main`. Commit and push automatically after each verified change.
 
 ## Storage must stay free
 The user wants Cloudflare R2 to cost $0, whoever uses it. Free each month: 10 GB, 1 million class A operations (write, list), 10 million class B (read). Rules:
-- The app counts every operation before making it and stops at 9 GB, 500,000 A and 5 million B (`LIMITS` in `src/server/routes/sounds.ts`). Never raise these, and never add an R2 call that skips `spend()`.
+- The app counts every operation before making it and stops at 9 GB, and at 800,000 A and 8 million B in any 31 days (`LIMITS` in `src/server/routes/sounds.ts`). Never raise these, and never add an R2 call that skips `spend()`.
 - Test only against local storage. Never loop over, bulk-copy or load-test the live bucket. Standard storage only: Infrequent Access has no free allowance. No other buckets, event queues or paid add-ons without asking.
-- Before any work on the live bucket, check this month's real use (query in the map, "Storage use") and tell the user if any figure is over half the free allowance.
+- Before any work on the live bucket, check the last 31 days' real use (query in the map, "Storage use") and tell the user if any figure is over 80% of the free allowance.
 
 ## Current state
 Everything in the approved plan is built and tested. Every push to `main` deploys the live site. Real YouTube songs work on the user's PC and phone. Each song's sound is saved in R2 the first time it is opened, then plays without the home computer. Still to be judged by ear: bass note accuracy, slowed-down sound and loops. Open risks and ideas: `final.md` and `improvements.md` in the run folder named in the map.

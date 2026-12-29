@@ -40,7 +40,7 @@ afterAll(() => proxy.dispose());
 beforeEach(async () => {
   files = new Map();
   env = { DB: proxy.env.DB, SOUNDS: bucket(), SITE_PASSCODE: "low-e", HELPER_TOKEN: "helper-secret" };
-  await env.DB.batch(["songs", "helper_status", "login_attempts", "storage_use"].map((t) => env.DB.prepare(`delete from ${t}`)));
+  await env.DB.batch(["songs", "helper_status", "login_attempts", "storage_days"].map((t) => env.DB.prepare(`delete from ${t}`)));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -280,7 +280,7 @@ describe("saved sound", () => {
     expect([res.status, res.headers.get("content-length"), res.headers.get("cache-control"), await res.text()]).toEqual([200, "5", "no-store", "xxxxx"]);
     expect((await put(cookie, other, 7, { "x-recording": "AAAAAAAAAAA" })).status).toBe(200);
     const now = await info(cookie);
-    expect(now).toMatchObject({ used: { bytes: 12, classB: 2 }, limits: { bytes: 9e9, classA: 500_000, classB: 5_000_000 } });
+    expect(now).toMatchObject({ used: { bytes: 12, classB: 2 }, limits: { bytes: 9e9, classA: 800_000, classB: 8_000_000 } });
     expect(now.songIds.sort()).toEqual([id, other].sort());
   });
 
@@ -350,40 +350,44 @@ describe("saved sound", () => {
       const real = (env.SOUNDS[name] as (...x: unknown[]) => unknown).bind(env.SOUNDS);
       (env.SOUNDS as unknown as Record<string, unknown>)[name] = (...x: unknown[]) => (made[kind]++, real(...x));
     }
-    const use = () => env.DB.prepare("select class_a as a, class_b as b from storage_use").first();
+    const use = () => env.DB.prepare("select class_a as a, class_b as b from storage_days").first();
     await put(cookie, id);
     await send("GET", `/api/songs/${id}/sound`, { cookie });
     await info(cookie);
     expect(await use()).toEqual(made);
     expect(made).toEqual({ a: 3, b: 1 });
 
-    await env.DB.prepare("update storage_use set class_a = 500000, class_b = 4999999").run();
+    await env.DB.prepare("update storage_days set class_a = 800000, class_b = 7999999").run();
     const together = await Promise.all(Array.from({ length: 5 }, () => send("GET", `/api/songs/${id}/sound`, { cookie })));
     expect(together.map((r) => r.status).sort()).toEqual([200, 507, 507, 507, 507]);
     const refused = await put(cookie, id);
     expect(refused.status).toBe(507);
     expect(await errorOf(refused)).toMatch(/paused/);
-    expect(await info(cookie)).toMatchObject({ used: { bytes: null, classA: 500_000, classB: 5_000_000 }, songIds: [] });
+    expect(await info(cookie)).toMatchObject({ used: { bytes: null, classA: 800_000, classB: 8_000_000 }, songIds: [] });
     expect(made).toEqual({ a: 3, b: 2 });
     // Deleting is free, so it still works.
     expect((await send("DELETE", `/api/songs/${id}`, { cookie })).status).toBe(200);
     expect(files.size).toBe(0);
 
-    // A new month starts again.
-    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 32 * DAY });
-    const next = await add(cookie);
-    expect((await put(cookie, next)).status).toBe(200);
+    // It adds up the last 31 days, across a change of month, then starts again.
+    const start = Date.now();
+    vi.useFakeTimers({ toFake: ["Date"], now: start + 31 * DAY });
+    expect((await put(await signIn(), await add(await signIn()))).status).toBe(507);
+    vi.setSystemTime(start + 32 * DAY);
+    const later = await signIn();
+    expect((await put(later, await add(later))).status).toBe(200);
+    expect(await info(later)).toMatchObject({ used: { classB: 0 } });
   });
 
   it("makes no storage operation when it can't be counted", async () => {
     const cookie = await signIn();
     const id = await add(cookie);
     const asked = vi.spyOn(env.SOUNDS, "get");
-    await env.DB.prepare("alter table storage_use rename to away").run();
+    await env.DB.prepare("alter table storage_days rename to away").run();
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     expect((await send("GET", `/api/songs/${id}/sound`, { cookie })).status).toBe(500);
     expect(asked).not.toHaveBeenCalled();
-    await env.DB.prepare("alter table away rename to storage_use").run();
+    await env.DB.prepare("alter table away rename to storage_days").run();
   });
 
   it("refuses one that is too large, empty, for no song, or from another site", async () => {
