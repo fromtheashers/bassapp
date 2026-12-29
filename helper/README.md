@@ -2,7 +2,7 @@
 
 This program runs on your home computer and does what the website can't: it fetches a song's audio, separates the bass, finds the bass notes and sends everything to your browser.
 
-Audio is held in memory only and never saved. The 3 most recent songs stay ready; older ones are dropped, and so are all of them when the helper restarts.
+The helper holds audio in memory only and never saves it on this computer; the site keeps each song's finished sound in its own private storage. The 3 most recent songs stay ready; older ones are dropped, and so are all of them when the helper restarts.
 
 It can run on the same computer as guitar-app's helper. It has its own folder, start-up entry and password, and doesn't touch guitar-app's.
 

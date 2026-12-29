@@ -40,7 +40,7 @@ export function AudioStrip({ song, audio, hasBars, blocked }: Props) {
       )}
       {phase.kind === "failed" && (
         <div className={styles.line}>
-          {phase.helperOff ? <HelperNote needed="You can still practise without sound." /> : <Problem>{phase.message}</Problem>}
+          {phase.helperOff ? <HelperNote needed="This song's sound isn't saved yet, so it needs that computer. You can still practise without sound." /> : <Problem>{phase.message}</Problem>}
           {phase.needsFile && (
             <label className={`key ${styles.file}`}>
               Choose the file

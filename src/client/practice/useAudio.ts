@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { helperStatus, prepareSong, SourceError, uploadSong, type PreparedSong, type Stage } from "@/lib/audio-source";
+import { helperStatus, loadSaved, pack, prepareSong, saveSound, SourceError, uploadSong, type PreparedSong, type Stage } from "@/lib/audio-source";
 import type { Player } from "@/lib/player";
 import type { Song } from "@/lib/types";
 
@@ -14,26 +14,43 @@ const LABELS: Record<Stage, string> = {
   separating: "Separating the bass",
   listening: "Finding the bass notes",
 };
+const LOADING: AudioPhase = { kind: "preparing", label: "Loading the sound", percent: null };
 const REACHING: AudioPhase = { kind: "preparing", label: "Reaching your home computer", percent: null };
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
-/** Gets the song's sound from the home helper into the player, behind the practice screen. */
+/** Gets the song's sound into the player, behind the practice screen: the saved one, or else from the home helper, which is then saved. */
 export function useAudio(song: Song, player: Player) {
-  const [phase, setPhase] = useState<AudioPhase>(REACHING);
+  const [phase, setPhase] = useState<AudioPhase>(LOADING);
   const job = useRef<AbortController | null>(null);
-  const { source } = song;
+  const { id, source } = song;
   const needsFile = useRef(false);
 
   const start = useCallback(
-    (prepare: (signal: AbortSignal, onProgress: (p: { stage: Stage; percent: number }) => void) => Promise<PreparedSong>) => {
+    (prepare: (signal: AbortSignal, onProgress: (p: { stage: Stage; percent: number }) => void) => Promise<PreparedSong>, trySaved: boolean) => {
       job.current?.abort();
       const control = new AbortController();
       job.current = control;
       const { signal } = control;
       const show = (p: AudioPhase) => !signal.aborted && setPhase(p);
 
+      /** True when the saved sound is playing. False when there is none that works, null when it can't be told. */
+      const playSaved = async (): Promise<boolean | null> => {
+        const saved = await loadSaved(id, { signal, onBytes: (loaded, total) => show({ kind: "preparing", label: "Loading the sound", percent: (100 * loaded) / total }) }).catch(() => undefined);
+        signal.throwIfAborted();
+        if (!saved) return saved === null ? false : null;
+        show({ kind: "preparing", label: "Nearly ready", percent: null });
+        return player.loadTracks(saved.bass, saved.backing).then(
+          () => true,
+          () => false,
+        );
+      };
+
       const run = async () => {
+        const played = trySaved ? await playSaved() : false;
+        signal.throwIfAborted();
+        if (played) return show({ kind: "ready" });
+        if (trySaved) show(REACHING);
         const ready = await prepare(signal, ({ stage, percent }) => show({ kind: "preparing", label: LABELS[stage], percent: stage === "waiting" ? null : percent }));
         // Both files together make one percentage.
         const got = { bass: [0, 1], backing: [0, 1] };
@@ -49,10 +66,12 @@ export function useAudio(song: Song, player: Player) {
         const [bass, backing] = await Promise.all([get("bass"), get("backing")]);
         signal.throwIfAborted();
         show({ kind: "preparing", label: "Nearly ready", percent: null });
+        const file = played === false ? pack({ bass, backing }) : null;
         await player.loadTracks(bass, backing).catch(() => {
           throw new SourceError("This browser couldn't open the sound. Try again, or use another browser.", "failed");
         });
         show({ kind: "ready" });
+        if (file) void saveSound(id, source, file);
       };
       run().catch(async (e: unknown) => {
         if (signal.aborted) return;
@@ -70,10 +89,10 @@ export function useAudio(song: Song, player: Player) {
       });
       return control;
     },
-    [player],
+    [player, id, source],
   );
 
-  const fetchSong = useCallback(() => start((signal, onProgress) => prepareSong(source, { signal, onProgress })), [start, source]);
+  const fetchSong = useCallback(() => start((signal, onProgress) => prepareSong(source, { signal, onProgress }), true), [start, source]);
 
   useEffect(() => {
     const control = fetchSong();
@@ -85,7 +104,7 @@ export function useAudio(song: Song, player: Player) {
 
   const retry = () => {
     needsFile.current = false;
-    setPhase(REACHING);
+    setPhase(LOADING);
     fetchSong();
   };
 
@@ -105,7 +124,7 @@ export function useAudio(song: Song, player: Player) {
       if (sent.sha256 !== source.sha256) throw wrong;
       needsFile.current = false;
       return sent.prepared;
-    });
+    }, false);
   };
 
   return { phase, retry, chooseFile };

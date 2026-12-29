@@ -72,5 +72,15 @@ export function updateSong(id: string, song: SongInput): Promise<Song> {
   return save;
 }
 
+/** How full the sound storage is, and which songs play without the home computer. */
+export interface Sounds {
+  /** Bytes held now, and this month's storage operations. Bytes are null while saved sound is paused. */
+  used: { bytes: number | null; classA: number; classB: number };
+  /** Where the app stops, all inside Cloudflare's free allowance. */
+  limits: { bytes: number; classA: number; classB: number };
+  songIds: string[];
+}
+export const getSounds = (signal?: AbortSignal) => api<Sounds>("/api/sounds", { signal });
+
 export const createSong = (song: SongInput) => api<Song>("/api/songs", { method: "POST", body: song });
 export const deleteSong = (id: string) => api(songPath(id), { method: "DELETE" });

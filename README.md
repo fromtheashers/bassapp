@@ -4,8 +4,8 @@ A private website for learning songs on bass guitar. Paste a YouTube link or cho
 
 It has three parts:
 
-- **The website**, on Cloudflare's free plan. One passcode opens it. It stores your song list, charts and notes, never audio.
-- **The home helper**, a program on your own computer. It gets the audio and separates the bass. It must be running to add or play songs.
+- **The website**, on Cloudflare's free plan. One passcode opens it. It stores your song list, charts and notes, and each song's sound in private storage (Cloudflare R2). The app stops saving before the free 10 GB is used up, so storage costs nothing.
+- **The home helper**, a program on your own computer. It gets the audio and separates the bass. It must be running to add a song, and the first time each song is opened. After that the song plays without it.
 - **Spotify search** (optional), which fills in titles, artists and artwork.
 
 Use it for your own private practice. Don't put songs, audio files, passwords or keys into this repository: it is public.
@@ -37,7 +37,7 @@ You do this once, on your own computer.
    - `About to apply 1 migration(s) ... continue?`: answer `y`.
 3. Near the middle of the output is your site's address, like `https://bassline.your-name.workers.dev`. Write it down.
 
-**Your own copy?** Before step 2, delete the `"database_id": "…",` part of `wrangler.jsonc`. It belongs to the original site. The first deploy creates your own database and adds its ID there.
+**Your own copy?** Before step 2, delete the `"database_id": "…",` part of `wrangler.jsonc`. It belongs to the original site. The first deploy creates your own database and adds its ID there. Also turn on **R2** in the Cloudflare dashboard, then run `npx wrangler r2 bucket create bassline-sounds` before the first deploy.
 
 Open the address. It says the site isn't set up yet, because it has no passcode. A brand new `workers.dev` address can take a few minutes to start working.
 

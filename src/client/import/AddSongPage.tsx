@@ -264,7 +264,7 @@ export default function AddSongPage() {
         <button type="submit" className={`btn btn-primary ${styles.go}`}>
           {phase.kind === "form" && phase.error ? "Try again" : "Prepare song"}
         </button>
-        <p className={styles.fine}>Takes a few minutes. Keep this page open. The audio is never saved.</p>
+        <p className={styles.fine}>Takes a few minutes. Keep this page open. The sound is saved privately when the song first opens, so it plays later without your home computer.</p>
       </form>
     </div>
   );

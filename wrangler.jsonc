@@ -12,5 +12,7 @@
   "d1_databases": [
     // The live database. Someone deploying their own copy removes the ID, and the first deploy creates one.
     { "binding": "DB", "database_name": "bassline", "database_id": "dc337c51-6b67-4850-81a6-c6681962cfbb", "migrations_dir": "migrations" }
-  ]
+  ],
+  // Saved sound. Private: only this site can reach it, behind the passcode.
+  "r2_buckets": [{ "binding": "SOUNDS", "bucket_name": "bassline-sounds" }]
 }

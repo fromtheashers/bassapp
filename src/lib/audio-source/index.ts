@@ -1,8 +1,11 @@
 // The browser's side of the home helper. The site signs a short pass, the browser
-// takes it to the helper, and the audio comes straight back here. It is held in
-// memory only and never stored.
+// takes it to the helper, and the audio comes straight back here. The helper keeps
+// nothing on disk; saved.ts keeps the finished sound in the site's own storage.
 import type { SongSource } from "../types";
 import { explain } from "../ytErrors";
+import { readBytes } from "./read";
+
+export { getSaves, loadSaved, onSaves, pack, saveSound, type Tracks } from "./saved";
 
 export type Stage = "waiting" | "fetching" | "separating" | "listening";
 
@@ -151,27 +154,6 @@ async function prepare(source: SongSource, opts: Options): Promise<Ready> {
   return waitFor(await startJob(source, opts.signal), source.kind === "upload", opts);
 }
 
-async function read(res: Response, total: number, onBytes?: (loaded: number, total: number) => void): Promise<ArrayBuffer> {
-  if (!res.body) return res.arrayBuffer();
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let loaded = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    loaded += value.length;
-    onBytes?.(loaded, Math.max(total, loaded));
-  }
-  const out = new Uint8Array(loaded);
-  let at = 0;
-  for (const c of chunks) {
-    out.set(c, at);
-    at += c.length;
-  }
-  return out.buffer;
-}
-
 function prepared(source: SongSource, first: Ready, opts: Options): PreparedSong {
   let ready = first;
   return {
@@ -190,7 +172,7 @@ function prepared(source: SongSource, first: Ready, opts: Options): PreparedSong
         }
         if (!res.ok) throw await refusal(res, source.kind === "upload");
         try {
-          return await read(res, ready.files.find((f) => f.name === name)?.bytes ?? 0, onBytes);
+          return await readBytes(res, ready.files.find((f) => f.name === name)?.bytes ?? 0, onBytes);
         } catch (e) {
           if (signal?.aborted) throw e;
           if (attempt >= TRIES) throw new SourceError(OFFLINE, "offline");

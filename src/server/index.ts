@@ -1,9 +1,10 @@
 import { Hono, type Context } from "hono";
 import { isHelper, isSignedIn, passcodeConfigured, requirePasscode, sameOriginWrites, signIn, signOut } from "./auth";
-import { createSong, deleteSong, getSong, listSongs, setHelperStatus, updateSong } from "./db";
+import { createSong, deleteSong, getSong, listSongs, setHelperStatus, songSource, sourceId, updateSong } from "./db";
 import type { AppEnv } from "./env";
 import { maxBody, problem, readJson } from "./http";
 import { routes } from "./routes";
+import { dropSound } from "./routes/sounds";
 import { MAX_SONG_BYTES, songInput } from "./validate";
 
 const app = new Hono<AppEnv>();
@@ -66,11 +67,24 @@ app.get("/api/songs/:id", async (c) => {
 app.put("/api/songs/:id", songSize, async (c) => {
   const input = songInput(await readJson(c));
   if (!input.ok) return problem(c, input.error, 400);
-  const song = await updateSong(c.env.DB, c.req.param("id"), input.value);
-  return song ? c.json(song) : noSong(c);
+  const id = c.req.param("id");
+  const before = await songSource(c.env.DB, id);
+  const song = await updateSong(c.env.DB, id, input.value);
+  if (!song) return noSong(c);
+  // Made from another recording now. The song is saved either way, so a slip here only leaves a file behind.
+  if (before && sourceId(before) !== sourceId(song.source)) await dropSound(c.env, before, id).catch(console.error);
+  return c.json(song);
 });
 
-app.delete("/api/songs/:id", async (c) => ((await deleteSong(c.env.DB, c.req.param("id"))) ? c.json({ ok: true }) : noSong(c)));
+app.delete("/api/songs/:id", async (c) => {
+  const id = c.req.param("id");
+  const source = await songSource(c.env.DB, id);
+  if (!source) return noSong(c);
+  // The sound goes first: if that fails, the song is still listed and can be deleted again.
+  await dropSound(c.env, source, id);
+  await deleteSong(c.env.DB, id);
+  return c.json({ ok: true });
+});
 
 app.route("/api", routes);
 

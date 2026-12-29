@@ -12,7 +12,7 @@ const app = new Hono<AppEnv>().route("/api", routes);
 const db = (seenAt: number | null) =>
   ({ prepare: () => ({ first: async () => (seenAt === null ? null : { url: "https://abc.trycloudflare.com", version: 1, seen_at: seenAt }) }) }) as unknown as D1Database;
 
-const env = (over: Partial<Env> = {}): Env => ({ DB: db(Date.now()), HELPER_TOKEN: TOKEN, ...over });
+const env = (over: Partial<Env> = {}): Env => ({ DB: db(Date.now()), SOUNDS: {} as R2Bucket, HELPER_TOKEN: TOKEN, ...over });
 const post = (body: unknown, e = env()) => app.request("/api/passes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, e);
 const json = async (r: Response | Promise<Response>) => (await (await r).json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 

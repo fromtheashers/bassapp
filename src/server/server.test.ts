@@ -14,6 +14,20 @@ const DAY = 24 * 60 * 60 * 1000;
 let proxy: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
 let env: Env;
 
+/** A stand-in for the storage: it reads what it is given, as the real one does. */
+let files: Map<string, Uint8Array>;
+const bucket = () =>
+  ({
+    list: async ({ cursor }: { cursor?: string }) => {
+      const at = Number(cursor ?? 0); // one per page, so paging is tested too
+      const all = [...files].map(([key, v]) => ({ key, size: v.length }));
+      return { objects: all.slice(at, at + 1), truncated: at + 1 < all.length, cursor: String(at + 1) };
+    },
+    get: async (key: string) => (files.has(key) ? { size: files.get(key)!.length, body: new Response(files.get(key)! as BodyInit).body } : null),
+    put: async (key: string, body: ReadableStream) => void files.set(key, new Uint8Array(await new Response(body as BodyInit).arrayBuffer())),
+    delete: async (key: string) => void files.delete(key),
+  }) as unknown as R2Bucket;
+
 beforeAll(async () => {
   proxy = await getPlatformProxy<Env>({ persist: false });
   for (const file of readdirSync("migrations").sort()) {
@@ -24,8 +38,9 @@ beforeAll(async () => {
 afterAll(() => proxy.dispose());
 
 beforeEach(async () => {
-  env = { DB: proxy.env.DB, SITE_PASSCODE: "low-e", HELPER_TOKEN: "helper-secret" };
-  await env.DB.batch(["songs", "helper_status", "login_attempts"].map((t) => env.DB.prepare(`delete from ${t}`)));
+  files = new Map();
+  env = { DB: proxy.env.DB, SOUNDS: bucket(), SITE_PASSCODE: "low-e", HELPER_TOKEN: "helper-secret" };
+  await env.DB.batch(["songs", "helper_status", "login_attempts", "storage_use"].map((t) => env.DB.prepare(`delete from ${t}`)));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -163,6 +178,9 @@ describe("without the passcode", () => {
     ["GET", "/api/songs/some-id"],
     ["PUT", "/api/songs/some-id"],
     ["DELETE", "/api/songs/some-id"],
+    ["GET", "/api/songs/some-id/sound"],
+    ["PUT", "/api/songs/some-id/sound"],
+    ["GET", "/api/sounds"],
     ["GET", "/api/helper/hello"],
     ["GET", "/api"],
     ["GET", "/api/anything-else"],
@@ -243,6 +261,139 @@ describe("songs", () => {
     expect((await from({ origin: "null" })).status).toBe(403);
     expect((await from({ "sec-fetch-site": "same-site" })).status).toBe(403);
     expect((await from({ origin: SITE, "sec-fetch-site": "same-origin" })).status).toBe(201);
+  });
+});
+
+describe("saved sound", () => {
+  const video = "dQw4w9WgXcQ";
+  const add = async (cookie: string, change = {}) => ((await (await send("POST", "/api/songs", { cookie, body: { ...song, ...change } })).json()) as { id: string }).id;
+  const put = (cookie: string, id: string, bytes = 5, headers: Record<string, string> = {}) =>
+    send("PUT", `/api/songs/${id}/sound`, { cookie, body: "x".repeat(bytes), headers: { "content-length": String(bytes), "x-recording": video, ...headers } });
+  const info = async (cookie: string) => (await (await send("GET", "/api/sounds", { cookie })).json()) as { used: { bytes: number | null; classA: number; classB: number }; limits: object; songIds: string[] };
+
+  it("saves, plays and counts a song's sound", async () => {
+    const cookie = await signIn();
+    const [id, other] = [await add(cookie), await add(cookie, { source: { kind: "youtube", videoId: "AAAAAAAAAAA" } })];
+    expect((await send("GET", `/api/songs/${id}/sound`, { cookie })).status).toBe(404);
+    expect((await put(cookie, id)).status).toBe(200);
+    const res = await send("GET", `/api/songs/${id}/sound`, { cookie });
+    expect([res.status, res.headers.get("content-length"), res.headers.get("cache-control"), await res.text()]).toEqual([200, "5", "no-store", "xxxxx"]);
+    expect((await put(cookie, other, 7, { "x-recording": "AAAAAAAAAAA" })).status).toBe(200);
+    const now = await info(cookie);
+    expect(now).toMatchObject({ used: { bytes: 12, classB: 2 }, limits: { bytes: 9e9, classA: 500_000, classB: 5_000_000 } });
+    expect(now.songIds.sort()).toEqual([id, other].sort());
+  });
+
+  it("deletes the sound with the last song that uses it", async () => {
+    const cookie = await signIn();
+    const [one, two] = [await add(cookie), await add(cookie)];
+    await put(cookie, one);
+    expect((await info(cookie)).songIds).toHaveLength(2);
+    await send("DELETE", `/api/songs/${one}`, { cookie });
+    expect(files.size).toBe(1);
+    await send("DELETE", `/api/songs/${two}`, { cookie });
+    expect(files.size).toBe(0);
+  });
+
+  it("drops the old sound when a song gets another recording, and refuses it arriving late", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    await put(cookie, id);
+    await send("PUT", `/api/songs/${id}`, { cookie, body: { ...song, title: "Same recording" } });
+    expect(files.size).toBe(1);
+    await send("PUT", `/api/songs/${id}`, { cookie, body: { ...song, source: { kind: "upload", sha256: "ab".repeat(32), fileName: "a.mp3" } } });
+    expect(files.size).toBe(0);
+    expect((await put(cookie, id)).status).toBe(409);
+    expect(files.size).toBe(0);
+  });
+
+  it("keeps the song when its sound can't be deleted", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    env.SOUNDS.delete = () => Promise.reject(new Error("storage down"));
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect((await send("DELETE", `/api/songs/${id}`, { cookie })).status).toBe(500);
+    expect((await send("GET", `/api/songs/${id}`, { cookie })).status).toBe(200);
+  });
+
+  it("leaves nothing behind when the song is deleted during the save", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    const real = env.SOUNDS.put.bind(env.SOUNDS) as (k: string, b: unknown) => Promise<unknown>;
+    env.SOUNDS.put = (async (k: string, b: unknown) => {
+      await env.DB.prepare("delete from songs").run();
+      return real(k, b);
+    }) as unknown as R2Bucket["put"];
+    await put(cookie, id);
+    expect(files.size).toBe(0);
+  });
+
+  it("stops before the free storage runs out, but lets a song be saved again", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    const list = env.SOUNDS.list.bind(env.SOUNDS);
+    const nearly = (key: string) => (async () => ({ objects: [{ key, size: 9e9 }], truncated: false })) as unknown as R2Bucket["list"];
+    env.SOUNDS.list = nearly("sound/youtube/other");
+    const full = await put(cookie, id);
+    expect(full.status).toBe(507);
+    expect(await errorOf(full)).toMatch(/full/);
+    env.SOUNDS.list = nearly(`sound/youtube/${video}`);
+    expect((await put(cookie, id)).status).toBe(200);
+    env.SOUNDS.list = list;
+  });
+
+  it("counts every operation, and stops at the limit without making it", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    const made = { a: 0, b: 0 };
+    for (const [name, kind] of [["list", "a"], ["put", "a"], ["get", "b"]] as const) {
+      const real = (env.SOUNDS[name] as (...x: unknown[]) => unknown).bind(env.SOUNDS);
+      (env.SOUNDS as unknown as Record<string, unknown>)[name] = (...x: unknown[]) => (made[kind]++, real(...x));
+    }
+    const use = () => env.DB.prepare("select class_a as a, class_b as b from storage_use").first();
+    await put(cookie, id);
+    await send("GET", `/api/songs/${id}/sound`, { cookie });
+    await info(cookie);
+    expect(await use()).toEqual(made);
+    expect(made).toEqual({ a: 3, b: 1 });
+
+    await env.DB.prepare("update storage_use set class_a = 500000, class_b = 4999999").run();
+    const together = await Promise.all(Array.from({ length: 5 }, () => send("GET", `/api/songs/${id}/sound`, { cookie })));
+    expect(together.map((r) => r.status).sort()).toEqual([200, 507, 507, 507, 507]);
+    const refused = await put(cookie, id);
+    expect(refused.status).toBe(507);
+    expect(await errorOf(refused)).toMatch(/paused/);
+    expect(await info(cookie)).toMatchObject({ used: { bytes: null, classA: 500_000, classB: 5_000_000 }, songIds: [] });
+    expect(made).toEqual({ a: 3, b: 2 });
+    // Deleting is free, so it still works.
+    expect((await send("DELETE", `/api/songs/${id}`, { cookie })).status).toBe(200);
+    expect(files.size).toBe(0);
+
+    // A new month starts again.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 32 * DAY });
+    const next = await add(cookie);
+    expect((await put(cookie, next)).status).toBe(200);
+  });
+
+  it("makes no storage operation when it can't be counted", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    const asked = vi.spyOn(env.SOUNDS, "get");
+    await env.DB.prepare("alter table storage_use rename to away").run();
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect((await send("GET", `/api/songs/${id}/sound`, { cookie })).status).toBe(500);
+    expect(asked).not.toHaveBeenCalled();
+    await env.DB.prepare("alter table away rename to storage_use").run();
+  });
+
+  it("refuses one that is too large, empty, for no song, or from another site", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    expect((await put(cookie, id, 5, { "content-length": "95000001" })).status).toBe(413);
+    expect((await put(cookie, id, 0)).status).toBe(400);
+    expect((await put(cookie, "nope")).status).toBe(404);
+    expect((await put(cookie, id, 5, { origin: "https://evil.example" })).status).toBe(403);
+    expect(files.size).toBe(0);
   });
 });
 

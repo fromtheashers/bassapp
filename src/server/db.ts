@@ -1,4 +1,4 @@
-import type { Song, SongInput, SongSummary } from "../lib/types";
+import type { Song, SongInput, SongSource, SongSummary } from "../lib/types";
 
 type Row = Record<string, string | number>;
 
@@ -82,6 +82,49 @@ export async function updateSong(db: D1Database, id: string, s: SongInput): Prom
 export async function deleteSong(db: D1Database, id: string): Promise<boolean> {
   const row = await db.prepare("delete from songs where id = ? returning id").bind(id).first();
   return row !== null;
+}
+
+/** What tells one recording from another: the video, or the uploaded file's fingerprint. */
+export const sourceId = (s: SongSource) => (s.kind === "youtube" ? s.videoId : s.sha256);
+
+export async function songSource(db: D1Database, id: string): Promise<SongSource | null> {
+  const row = await db.prepare("select source from songs where id = ?").bind(id).first<Row>();
+  return row && (JSON.parse(row.source as string) as SongSource);
+}
+
+/** True when a song, other than `except`, is made from this recording. */
+export async function sourceInUse(db: D1Database, source: SongSource, except = ""): Promise<boolean> {
+  const row = await db
+    .prepare("select 1 from songs where id != ? and coalesce(json_extract(source, '$.videoId'), json_extract(source, '$.sha256')) = ? limit 1")
+    .bind(except, sourceId(source))
+    .first();
+  return row !== null;
+}
+
+/** Storage operations by Cloudflare's price classes: A writes and lists, B reads. */
+export interface StorageUse {
+  classA: number;
+  classB: number;
+}
+
+const month = () => new Date().toISOString().slice(0, 7);
+
+/** Counts operations about to be made. False, with nothing counted, when they would pass the limits. One statement, so requests at the same moment can't slip through. */
+export async function countStorageUse(db: D1Database, add: StorageUse, limits: StorageUse): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `insert into storage_use (month, class_a, class_b) values (?1, ?2, ?3)
+       on conflict (month) do update set class_a = class_a + ?2, class_b = class_b + ?3
+       where class_a + ?2 <= ?4 and class_b + ?3 <= ?5 returning month`,
+    )
+    .bind(month(), add.classA, add.classB, limits.classA, limits.classB)
+    .first();
+  return row !== null;
+}
+
+export async function getStorageUse(db: D1Database): Promise<StorageUse> {
+  const row = await db.prepare("select class_a, class_b from storage_use where month = ?").bind(month()).first<Row>();
+  return { classA: (row?.class_a as number) ?? 0, classB: (row?.class_b as number) ?? 0 };
 }
 
 export interface HelperStatus {

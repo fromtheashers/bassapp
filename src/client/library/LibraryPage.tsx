@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
+import { getSaves, onSaves } from "@/lib/audio-source";
 import type { SongSummary } from "@/lib/types";
-import { ApiError, deleteSong, listSongs } from "../shared/api";
+import { ApiError, deleteSong, getSounds, listSongs, type Sounds } from "../shared/api";
 import { Choice, HelperNote, Problem } from "../shared/ui";
 import { shownSongs, type Sort } from "./list";
+import { storageLine, storageWarning } from "./storage";
 import styles from "./LibraryPage.module.css";
 
 const words = (e: unknown) => (e instanceof ApiError ? e.message : "That didn't work. Try again.");
@@ -29,6 +31,28 @@ export default function LibraryPage() {
     return () => stop.abort();
   }, [round]);
 
+  // Asked again whenever a song or a saved sound comes or goes.
+  const [sounds, setSounds] = useState<Sounds | null>(null);
+  const saves = useSyncExternalStore(onSaves, getSaves);
+  const savedNow = [...saves.values()].filter((s) => s.state === "saved").length;
+  const count = songs?.length;
+  useEffect(() => {
+    if (count === undefined) return;
+    const stop = new AbortController();
+    getSounds(stop.signal).then(setSounds, () => {}); // the list works without it
+    return () => stop.abort();
+  }, [count, savedNow]);
+  const warning = sounds && storageWarning(sounds);
+
+  /** Whether a song plays without the home computer, in words. */
+  const soundOf = (id: string) => {
+    const save = saves.get(id);
+    if (save?.state === "saving") return `Saving the sound ${save.percent}%`;
+    if (sounds?.songIds.includes(id)) return "Sound saved";
+    if (save?.state === "failed") return `Sound not saved. ${save.message}`;
+    return sounds && "Sound not saved yet";
+  };
+
   const remove = async (id: string) => {
     setBusy(true);
     setError(null);
@@ -48,7 +72,8 @@ export default function LibraryPage() {
   return (
     <div className={styles.page}>
       <h1>Songs</h1>
-      <HelperNote needed="You can still edit saved songs. Playing and adding songs need it." />
+      <HelperNote needed="Songs marked “Sound saved” still play. The others, and adding songs, need it." />
+      {warning && <Problem>{warning}</Problem>}
       {error && (
         <div className="row-wrap">
           <Problem>{error}</Problem>
@@ -91,6 +116,7 @@ export default function LibraryPage() {
                         {s.artist && <span>{s.artist}</span>}
                         <span>Key of {s.originalKey}</span>
                         {s.bpm > 0 && <span className="tnum">{s.bpm} BPM</span>}
+                        {soundOf(s.id) && <span className="tnum">{soundOf(s.id)}</span>}
                       </span>
                     </Link>
                     {asking === s.id ? (
@@ -118,6 +144,12 @@ export default function LibraryPage() {
               </ul>
             )}
           </div>
+          {sounds && (
+            <p className="muted tnum">
+              {storageLine(sounds)}
+              {songs.some((x) => !sounds.songIds.includes(x.id)) && " To save a song's sound, open it once with your home computer on."}
+            </p>
+          )}
         </>
       )}
     </div>

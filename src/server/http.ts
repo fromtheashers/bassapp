@@ -3,7 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import type { AppEnv } from "./env";
 
 /** An error the person can read. The browser shows `error` as it is. */
-export function problem(c: Context<AppEnv>, message: string, status: 400 | 401 | 403 | 404 | 413 | 429 | 500 | 503) {
+export function problem(c: Context<AppEnv>, message: string, status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500 | 503 | 507) {
   return c.json({ error: message }, status);
 }
 

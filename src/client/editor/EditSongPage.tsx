@@ -143,7 +143,7 @@ function Editor({ song }: { song: Song }) {
       </div>
       {status.error && <Problem>{status.error}</Problem>}
       {status.ok && <p role="status">{status.ok}</p>}
-      <HelperNote needed="You can edit and save. Practising and drafting again need it." />
+      <HelperNote needed="You can edit and save. Drafting again needs it." />
       {backup && (
         <div className="screen row-wrap">
           <p>You have changes to this song that were never saved.</p>
