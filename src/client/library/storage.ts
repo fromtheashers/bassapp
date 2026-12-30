@@ -4,14 +4,31 @@ import type { Sounds } from "../shared/api";
 const WARN_AT = 0.8;
 
 const percent = (part: number) => `${Math.floor(100 * part)}%`;
-const gigabytes = (n: number) => (n > 0 && n < 5e7 ? "under 0.1" : (n / 1e9).toFixed(1));
-
 const requestsUsed = ({ used, limits }: Sounds) => Math.max(used.classA / limits.classA, used.classB / limits.classB);
 
-/** How much is used, in one line. */
-export function storageLine(s: Sounds): string {
-  const requests = requestsUsed(s);
-  return `${s.used.bytes === null ? "" : `Saved sound: ${gigabytes(s.used.bytes)} GB of ${gigabytes(s.limits.bytes)} GB. `}Storage requests in the last 31 days: ${requests < 0.01 ? "under 1%" : percent(requests)} used. The app stops at 100%, before storage costs anything.`;
+/** A share in words: a little use never reads as none. */
+export const share = (part: number) => (part > 0 && part < 0.01 ? "under 1%" : percent(part));
+
+export const size = (bytes: number) => (bytes < 1e9 ? `${bytes > 0 ? Math.max(1, Math.round(bytes / 1e6)) : 0} MB` : `${(bytes / 1e9).toFixed(1)} GB`);
+
+/** What the saved files are, or null when nothing is saved or it isn't known. */
+export function storageParts({ used: { bytes, bass } }: Sounds) {
+  if (!bytes || bass === null) return null;
+  const bassPart = Math.round((100 * bass) / bytes) / 100;
+  return [
+    { name: "bass", label: "Bass tracks", bytes: bass, part: bassPart },
+    { name: "backing", label: "Music without bass", bytes: bytes - bass, part: 1 - bassPart },
+  ];
+}
+
+/** How far each limit is used. Space is left out while it can't be counted. */
+export function storageBars({ used, limits }: Sounds) {
+  const count = (n: number, limit: number) => `${n.toLocaleString("en")} of ${limit.toLocaleString("en")}`;
+  return [
+    ...(used.bytes === null ? [] : [{ label: "Space", part: used.bytes / limits.bytes, text: `${size(used.bytes)} of ${size(limits.bytes)}` }]),
+    { label: "Writes", part: used.classA / limits.classA, text: count(used.classA, limits.classA) },
+    { label: "Reads", part: used.classB / limits.classB, text: count(used.classB, limits.classB) },
+  ];
 }
 
 /** A warning when the free storage is running low, or null. Everything here is well inside what Cloudflare gives for free. */

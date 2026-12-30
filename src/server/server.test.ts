@@ -16,14 +16,20 @@ let env: Env;
 
 /** A stand-in for the storage: it reads what it is given, as the real one does. */
 let files: Map<string, Uint8Array>;
+const etagOf = (v: Uint8Array) => Buffer.from(v).toString("hex");
 const bucket = () =>
   ({
     list: async ({ cursor }: { cursor?: string }) => {
       const at = Number(cursor ?? 0); // one per page, so paging is tested too
-      const all = [...files].map(([key, v]) => ({ key, size: v.length }));
+      const all = [...files].map(([key, v]) => ({ key, size: v.length, etag: etagOf(v) }));
       return { objects: all.slice(at, at + 1), truncated: at + 1 < all.length, cursor: String(at + 1) };
     },
-    get: async (key: string) => (files.has(key) ? { size: files.get(key)!.length, body: new Response(files.get(key)! as BodyInit).body } : null),
+    get: async (key: string, { range }: { range?: { offset: number; length: number } } = {}) => {
+      const file = files.get(key);
+      if (!file) return null;
+      const res = new Response((range ? file.slice(range.offset, range.offset + range.length) : file) as BodyInit);
+      return { size: file.length, etag: etagOf(file), body: res.body, arrayBuffer: () => res.arrayBuffer() };
+    },
     put: async (key: string, body: ReadableStream) => void files.set(key, new Uint8Array(await new Response(body as BodyInit).arrayBuffer())),
     delete: async (key: string) => void files.delete(key),
   }) as unknown as R2Bucket;
@@ -40,7 +46,7 @@ afterAll(() => proxy.dispose());
 beforeEach(async () => {
   files = new Map();
   env = { DB: proxy.env.DB, SOUNDS: bucket(), SITE_PASSCODE: "low-e", HELPER_TOKEN: "helper-secret" };
-  await env.DB.batch(["songs", "helper_status", "login_attempts", "storage_days"].map((t) => env.DB.prepare(`delete from ${t}`)));
+  await env.DB.batch(["songs", "helper_status", "login_attempts", "storage_days", "bass_sizes"].map((t) => env.DB.prepare(`delete from ${t}`)));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -269,7 +275,7 @@ describe("saved sound", () => {
   const add = async (cookie: string, change = {}) => ((await (await send("POST", "/api/songs", { cookie, body: { ...song, ...change } })).json()) as { id: string }).id;
   const put = (cookie: string, id: string, bytes = 5, headers: Record<string, string> = {}) =>
     send("PUT", `/api/songs/${id}/sound`, { cookie, body: "x".repeat(bytes), headers: { "content-length": String(bytes), "x-recording": video, ...headers } });
-  const info = async (cookie: string) => (await (await send("GET", "/api/sounds", { cookie })).json()) as { used: { bytes: number | null; classA: number; classB: number }; limits: object; songIds: string[] };
+  const info = async (cookie: string) => (await (await send("GET", "/api/sounds", { cookie })).json()) as { used: { bytes: number | null; bass: number | null; classA: number; classB: number }; limits: object; songIds: string[] };
 
   it("saves, plays and counts a song's sound", async () => {
     const cookie = await signIn();
@@ -280,8 +286,28 @@ describe("saved sound", () => {
     expect([res.status, res.headers.get("content-length"), res.headers.get("cache-control"), await res.text()]).toEqual([200, "5", "no-store", "xxxxx"]);
     expect((await put(cookie, other, 7, { "x-recording": "AAAAAAAAAAA" })).status).toBe(200);
     const now = await info(cookie);
-    expect(now).toMatchObject({ used: { bytes: 12, classB: 2 }, limits: { bytes: 9e9, classA: 800_000, classB: 8_000_000 } });
+    expect(now).toMatchObject({ used: { bytes: 12, bass: 0, classB: 4 }, limits: { bytes: 9e9, classA: 800_000, classB: 8_000_000 } });
     expect(now.songIds.sort()).toEqual([id, other].sort());
+  });
+
+  it("tells the bass tracks from the rest, reading each file once", async () => {
+    const cookie = await signIn();
+    const id = await add(cookie);
+    const save = (bass: number) => put(cookie, id, 14, { "content-length": "14" }).then(() => files.set(`sound/youtube/${video}`, new Uint8Array([0, 0, 0, bass, ...Array<number>(10).fill(7)])));
+    await save(3);
+    expect(await info(cookie)).toMatchObject({ used: { bytes: 14, bass: 3, classB: 1 } });
+    expect(await info(cookie)).toMatchObject({ used: { bytes: 14, bass: 3, classB: 1 } });
+    await save(6); // saved again from another separation
+    expect(await info(cookie)).toMatchObject({ used: { bass: 6, classB: 2 } });
+    await save(200); // damaged: it can't be longer than the file
+    expect(await info(cookie)).toMatchObject({ used: { bass: 0, classB: 3 } });
+
+    // The rest of the page still works when reading is paused.
+    await save(5);
+    await env.DB.prepare("update storage_days set class_b = 8000000").run();
+    expect(await info(cookie)).toMatchObject({ used: { bytes: 14, bass: null }, songIds: [id] });
+    await send("DELETE", `/api/songs/${id}`, { cookie });
+    expect(await env.DB.prepare("select count(*) as n from bass_sizes").first()).toEqual({ n: 0 });
   });
 
   it("deletes the sound with the last song that uses it", async () => {
@@ -332,7 +358,7 @@ describe("saved sound", () => {
     const cookie = await signIn();
     const id = await add(cookie);
     const list = env.SOUNDS.list.bind(env.SOUNDS);
-    const nearly = (key: string) => (async () => ({ objects: [{ key, size: 9e9 }], truncated: false })) as unknown as R2Bucket["list"];
+    const nearly = (key: string) => (async () => ({ objects: [{ key, size: 9e9, etag: "x" }], truncated: false })) as unknown as R2Bucket["list"];
     env.SOUNDS.list = nearly("sound/youtube/other");
     const full = await put(cookie, id);
     expect(full.status).toBe(507);
@@ -355,7 +381,7 @@ describe("saved sound", () => {
     await send("GET", `/api/songs/${id}/sound`, { cookie });
     await info(cookie);
     expect(await use()).toEqual(made);
-    expect(made).toEqual({ a: 3, b: 1 });
+    expect(made).toEqual({ a: 3, b: 2 });
 
     await env.DB.prepare("update storage_days set class_a = 800000, class_b = 7999999").run();
     const together = await Promise.all(Array.from({ length: 5 }, () => send("GET", `/api/songs/${id}/sound`, { cookie })));
@@ -364,7 +390,7 @@ describe("saved sound", () => {
     expect(refused.status).toBe(507);
     expect(await errorOf(refused)).toMatch(/paused/);
     expect(await info(cookie)).toMatchObject({ used: { bytes: null, classA: 800_000, classB: 8_000_000 }, songIds: [] });
-    expect(made).toEqual({ a: 3, b: 2 });
+    expect(made).toEqual({ a: 3, b: 3 });
     // Deleting is free, so it still works.
     expect((await send("DELETE", `/api/songs/${id}`, { cookie })).status).toBe(200);
     expect(files.size).toBe(0);
@@ -376,7 +402,7 @@ describe("saved sound", () => {
     vi.setSystemTime(start + 32 * DAY);
     const later = await signIn();
     expect((await put(later, await add(later))).status).toBe(200);
-    expect(await info(later)).toMatchObject({ used: { classB: 0 } });
+    expect(await info(later)).toMatchObject({ used: { classB: 1 } });
   });
 
   it("makes no storage operation when it can't be counted", async () => {

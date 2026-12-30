@@ -5,7 +5,8 @@ import type { SongSummary } from "@/lib/types";
 import { ApiError, deleteSong, getSounds, listSongs, type Sounds } from "../shared/api";
 import { Choice, HelperNote, Problem } from "../shared/ui";
 import { shownSongs, type Sort } from "./list";
-import { storageLine, storageWarning } from "./storage";
+import { storageWarning } from "./storage";
+import { StorageUse } from "./StorageUse";
 import styles from "./LibraryPage.module.css";
 
 const words = (e: unknown) => (e instanceof ApiError ? e.message : "That didn't work. Try again.");
@@ -144,12 +145,7 @@ export default function LibraryPage() {
               </ul>
             )}
           </div>
-          {sounds && (
-            <p className="muted tnum">
-              {storageLine(sounds)}
-              {songs.some((x) => !sounds.songIds.includes(x.id)) && " To save a song's sound, open it once with your home computer on."}
-            </p>
-          )}
+          {sounds && <StorageUse sounds={sounds} hint={songs.some((x) => !sounds.songIds.includes(x.id))} />}
         </>
       )}
     </div>

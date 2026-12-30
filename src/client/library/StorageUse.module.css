@@ -1,0 +1,112 @@
+.storage {
+  display: grid;
+  gap: 20px;
+}
+
+.storage p {
+  margin: 0;
+}
+
+.figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.parts {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.parts i {
+  flex: 0 1 0;
+  min-width: 4px;
+  border-radius: 4px;
+}
+
+/* White and grey: colour only ever means a string. */
+.storage [data-part="bass"] {
+  background: var(--pedal-on);
+}
+
+.storage [data-part="backing"] {
+  background: var(--ring);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend b,
+.legend span {
+  white-space: nowrap;
+}
+
+.legend i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.legend span,
+.quiet {
+  color: var(--ink-2);
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px 28px;
+}
+
+.bar {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.bar p:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.track {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--slot);
+  overflow: hidden;
+}
+
+/* A little use still shows. */
+.track i {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--pedal-on);
+}
+
+/* With Windows' high contrast, backgrounds would vanish. */
+@media (forced-colors: active) {
+  .storage i {
+    forced-color-adjust: none;
+  }
+
+  .track {
+    border: 1px solid CanvasText;
+  }
+}

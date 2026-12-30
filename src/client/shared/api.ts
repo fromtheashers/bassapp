@@ -74,8 +74,8 @@ export function updateSong(id: string, song: SongInput): Promise<Song> {
 
 /** How full the sound storage is, and which songs play without the home computer. */
 export interface Sounds {
-  /** Bytes held now, and the last 31 days' storage operations. Bytes are null while saved sound is paused. */
-  used: { bytes: number | null; classA: number; classB: number };
+  /** Bytes held now, and the last 31 days' storage operations. Bytes are null while saved sound is paused; bass, its part of the bytes, also when it couldn't be read. */
+  used: { bytes: number | null; bass: number | null; classA: number; classB: number };
   /** Where the app stops, all inside Cloudflare's free allowance. */
   limits: { bytes: number; classA: number; classB: number };
   songIds: string[];

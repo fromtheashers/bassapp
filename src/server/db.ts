@@ -130,6 +130,17 @@ export async function getStorageUse(db: D1Database): Promise<StorageUse> {
   return { classA: (row?.a as number) ?? 0, classB: (row?.b as number) ?? 0 };
 }
 
+/** The bass track's size in each saved file, by file name, with the etag of the file it was read from. */
+export async function getBassSizes(db: D1Database): Promise<Map<string, { etag: string; bytes: number }>> {
+  const { results } = await db.prepare("select key, etag, bytes from bass_sizes").all<{ key: string; etag: string; bytes: number }>();
+  return new Map(results.map((r) => [r.key, r]));
+}
+
+export const keepBassSize = (db: D1Database, key: string, etag: string, bytes: number) =>
+  db.prepare("insert into bass_sizes (key, etag, bytes) values (?1, ?2, ?3) on conflict (key) do update set etag = ?2, bytes = ?3").bind(key, etag, bytes).run();
+
+export const forgetBassSize = (db: D1Database, key: string) => db.prepare("delete from bass_sizes where key = ?").bind(key).run();
+
 export interface HelperStatus {
   url: string;
   version: number;

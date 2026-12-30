@@ -60,6 +60,10 @@ Same parts: content sits on a black screen, actions are pedals or keys. The song
 and key beside it. Preparing a song shows its real steps and progress on the screen. No cards within cards, no icon tiles, no
 marketing text.
 
+**Storage** (under the song list) is drawn as bars, in white and grey because of rule 1: one bar split by kind of file, then a
+bar each for space, writes and reads against the app's limits. Every bar has its name and number beside it, so nothing depends
+on telling the greys apart, and any use above zero shows at least a sliver.
+
 ## Motion
 - The road moves because the music does. Nothing else moves on its own, except the pulse bars and the connected steps.
 - **Pulse bars** (`shared/PulseBars.tsx`) are for every long wait: a row of level bars, the finished ones lit, with a pulse running
